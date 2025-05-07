@@ -17,7 +17,7 @@ namespace RS1_2024_25.API.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "9.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -1814,7 +1814,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "JohnPass",
                             Username = "johndoe",
                             CityID = 1,
-                            CreatedAt = new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(1931),
+                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2604),
                             GenderID = 1,
                             Phone = "+38761000111"
                         },
@@ -1827,7 +1827,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "JanePass",
                             Username = "janedoe",
                             CityID = 2,
-                            CreatedAt = new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2149),
+                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2779),
                             GenderID = 2,
                             Phone = "+38761000222"
                         },
@@ -1840,7 +1840,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "xxxxx",
                             Username = "xxxxx",
                             CityID = 3,
-                            CreatedAt = new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2151),
+                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2794),
                             GenderID = 1,
                             Phone = "+38761000222"
                         },
@@ -1853,7 +1853,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "YYYXX",
                             Username = "yyyy",
                             CityID = 4,
-                            CreatedAt = new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2152),
+                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2796),
                             GenderID = 2,
                             Phone = "+38761000222"
                         },
@@ -1866,7 +1866,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "password",
                             Username = "izellapin",
                             CityID = 4,
-                            CreatedAt = new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2153),
+                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2798),
                             GenderID = 2,
                             Phone = "+38761000222"
                         });
@@ -1876,17 +1876,16 @@ namespace RS1_2024_25.API.Migrations
                 {
                     b.HasBaseType("RS1_2024_25.API.Data.Models.Account");
 
-                    b.Property<int>("CityID")
+                    b.Property<int?>("CityID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("GenderID")
+                    b.Property<int?>("GenderID")
                         .HasColumnType("int");
 
                     b.Property<string>("Phone")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasIndex("CityID");
@@ -1905,7 +1904,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "Izel",
                             Username = "Izel",
                             CityID = 1,
-                            CreatedAt = new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2770),
+                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(3484),
                             GenderID = 2,
                             Phone = "061-000-111"
                         },
@@ -1918,7 +1917,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "Maida",
                             Username = "Maida",
                             CityID = 2,
-                            CreatedAt = new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2897),
+                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(3607),
                             GenderID = 2,
                             Phone = "061-000-222"
                         },
@@ -1931,7 +1930,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "Admin",
                             Username = "Admin",
                             CityID = 3,
-                            CreatedAt = new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2911),
+                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(3609),
                             GenderID = 1,
                             Phone = "061-000-333"
                         });
@@ -2237,14 +2236,12 @@ namespace RS1_2024_25.API.Migrations
                     b.HasOne("RS1_2024_25.API.Data.Models.City", "City")
                         .WithMany()
                         .HasForeignKey("CityID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("RS1_2024_25.API.Data.Models.Gender", "Gender")
                         .WithMany()
                         .HasForeignKey("GenderID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("City");
 

@@ -211,10 +211,10 @@ namespace RS1_2024_25.API.Migrations
                 columns: table => new
                 {
                     AccountID = table.Column<int>(type: "int", nullable: false),
-                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    GenderID = table.Column<int>(type: "int", nullable: false),
-                    CityID = table.Column<int>(type: "int", nullable: false)
+                    GenderID = table.Column<int>(type: "int", nullable: true),
+                    CityID = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -752,9 +752,9 @@ namespace RS1_2024_25.API.Migrations
                 columns: new[] { "AccountID", "CityID", "CreatedAt", "GenderID", "Phone" },
                 values: new object[,]
                 {
-                    { 9, 1, new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2770), 2, "061-000-111" },
-                    { 10, 2, new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2897), 2, "061-000-222" },
-                    { 11, 3, new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2911), 1, "061-000-333" }
+                    { 9, 1, new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(3484), 2, "061-000-111" },
+                    { 10, 2, new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(3607), 2, "061-000-222" },
+                    { 11, 3, new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(3609), 1, "061-000-333" }
                 });
 
             migrationBuilder.InsertData(
@@ -762,11 +762,11 @@ namespace RS1_2024_25.API.Migrations
                 columns: new[] { "AccountID", "CityID", "CreatedAt", "GenderID", "Phone" },
                 values: new object[,]
                 {
-                    { 5, 1, new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(1931), 1, "+38761000111" },
-                    { 6, 2, new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2149), 2, "+38761000222" },
-                    { 7, 3, new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2151), 1, "+38761000222" },
-                    { 8, 4, new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2152), 2, "+38761000222" },
-                    { 12, 4, new DateTime(2025, 3, 29, 21, 12, 21, 644, DateTimeKind.Utc).AddTicks(2153), 2, "+38761000222" }
+                    { 5, 1, new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2604), 1, "+38761000111" },
+                    { 6, 2, new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2779), 2, "+38761000222" },
+                    { 7, 3, new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2794), 1, "+38761000222" },
+                    { 8, 4, new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2796), 2, "+38761000222" },
+                    { 12, 4, new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2798), 2, "+38761000222" }
                 });
 
             migrationBuilder.InsertData(
