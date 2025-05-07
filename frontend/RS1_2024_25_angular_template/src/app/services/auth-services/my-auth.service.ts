@@ -10,6 +10,9 @@ export interface RegisterRequest {
   firstName: string;
   lastName: string;
   userName: string;
+  isAdmin?: boolean;
+  isOwner?: boolean;
+  isUser?: boolean;
 }
 
 export interface Account {
