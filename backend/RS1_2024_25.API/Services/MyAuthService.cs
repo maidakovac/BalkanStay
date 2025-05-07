@@ -25,13 +25,13 @@ namespace RS1_2024_25.API.Services
             myTokenGenerator = tokenGenerator;
         }
 
-        // ✅ Hashiranje lozinke prije spremanja u bazu
+        // Hashiranje lozinke prije spremanja u bazu
         public string HashPassword(string password)
         {
             return _passwordHasher.HashPassword(null, password);
         }
 
-        // ✅ Provjera lozinke pri loginu
+        // Provjera lozinke pri loginu
         public bool VerifyPassword(string hashedPassword, string providedPassword)
         {
             return _passwordHasher.VerifyHashedPassword(null, hashedPassword, providedPassword) == PasswordVerificationResult.Success;
@@ -46,7 +46,7 @@ namespace RS1_2024_25.API.Services
             {
                 IpAddress = httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
                 Value = randomToken,
-                Account = account, // Assign the Account object directly
+                Account = account, 
                 RecordedAt = DateTime.Now
             };
 

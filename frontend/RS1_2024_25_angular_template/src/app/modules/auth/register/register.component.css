@@ -105,3 +105,56 @@ h2 {
   display: block;
   margin-top: 5px;
 }
+
+/* Container for select to allow custom arrow */
+.select-container {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+/* Label styling */
+.select-container label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* Styled select box */
+.select-container select {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 24px;
+  background-color: #f8f9fa;
+  appearance: none;              /* Remove native dropdown arrow */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  outline: none;
+  transition: border-color 0.3s ease;
+  color: #333;
+}
+
+/* Hover and focus state */
+.select-container select:focus {
+  border-color: #007bff;
+  background-color: #ffffff;
+}
+
+/* Custom dropdown arrow */
+.select-container::after {
+  content: '▼';
+  position: absolute;
+  right: 20px;
+  top: 60%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #888;
+  font-size: 14px;
+}
+
+/* Placeholder style for the default option */
+.select-container select option[disabled] {
+  color: #999;
+}

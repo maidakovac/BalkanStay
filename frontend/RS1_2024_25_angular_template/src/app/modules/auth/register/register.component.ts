@@ -22,16 +22,29 @@ export class RegisterComponent {
       password: ['', [Validators.required, Validators.minLength(6)]],
       firstName: ['', Validators.required],
       lastName: ['', Validators.required],
-      userName: ['', Validators.required]
+      userName: ['', Validators.required],
+      role: ['', Validators.required]
     });
   }
 
   onRegister() {
     if (this.registerForm.invalid) return;
 
-    const registerData: RegisterRequest = this.registerForm.value;
+    const formValue = this.registerForm.value;
+    const role = formValue.role;
 
-    console.log(registerData)
+    const registerData: RegisterRequest = {
+      email: formValue.email,
+      password: formValue.password,
+      firstName: formValue.firstName,
+      lastName: formValue.lastName,
+      userName: formValue.userName,
+      isAdmin: role === 'Admin',
+      isOwner: role === 'Owner',
+      isUser: role === 'User'
+    };
+
+    console.log('Sending registration data:', registerData);
 
     this.authService.register(registerData).subscribe({
       next: (response) => {
@@ -39,10 +52,11 @@ export class RegisterComponent {
         this.router.navigateByUrl('/auth/login');
       },
       error: (error) => {
-        this.errorMessage = error.message;
+        console.error('Registration error:', error);
+        this.errorMessage = error.message || 'Registration failed';
       }
     });
-
   }
+
 
 }

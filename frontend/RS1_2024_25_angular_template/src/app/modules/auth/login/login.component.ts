@@ -33,6 +33,7 @@ export class LoginComponent {
         } else {
           console.error('❌ Login failed:', response.message);
           this.errorMessage = response.message;
+          console.log('There is no accountId...');
         }
       },
       error: (error) => {
@@ -41,4 +42,5 @@ export class LoginComponent {
       }
     });
   }
+
 }

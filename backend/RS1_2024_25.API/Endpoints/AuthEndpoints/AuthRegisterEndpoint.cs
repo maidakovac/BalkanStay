@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.Data.Models.Auth;
@@ -20,22 +19,38 @@ namespace RS1_2024_25.API.Endpoints.Auth
         [HttpPost("register")]
         public override async Task<ActionResult<RegisterResponse>> HandleAsync(RegisterRequest request, CancellationToken cancellationToken = default)
         {
-            // Check if email already exists
             var existingUser = await db.Accounts.AnyAsync(u => u.Email == request.Email, cancellationToken);
             if (existingUser)
             {
                 return BadRequest(new { Message = "Email is already in use." });
             }
 
-            // Create a new account
-            var newUser = new Account
+            Account newUser;
+
+            if (request.IsAdmin)
             {
-                Username = request.UserName,
-                Email = request.Email,
-                Password = authService.HashPassword(request.Password),
-                FirstName = request.FirstName,
-                LastName = request.LastName
-            };
+                newUser = new Administrator();
+            }
+            else if (request.IsOwner)
+            {
+                newUser = new Owner
+                {
+                    CreatedAt = DateTime.UtcNow
+                };
+            }
+            else
+            {
+                newUser = new User
+                {
+                    CreatedAt = DateTime.UtcNow
+                };
+            }
+
+            newUser.Username = request.UserName;
+            newUser.Email = request.Email;
+            newUser.Password = authService.HashPassword(request.Password);
+            newUser.FirstName = request.FirstName;
+            newUser.LastName = request.LastName;
 
             var twoFactorAuth = new TwoFactorAuth
             {
@@ -47,36 +62,32 @@ namespace RS1_2024_25.API.Endpoints.Auth
 
             newUser.TwoFactorAuth = twoFactorAuth;
 
-
             db.Accounts.Add(newUser);
             db.TwoFactorAuths.Add(twoFactorAuth);
             await db.SaveChangesAsync(cancellationToken);
-            // Generiši authentication token
-            // var newAuthToken = await authService.GenerateAuthToken(newUser, cancellationToken);
-            // var authInfo = authService.GetAuthInfo(newAuthToken);
 
             return new RegisterResponse
             {
                 Account = newUser
-                // Token = newAuthToken.Value,
-                // MyAuthInfo = authInfo
             };
         }
 
         public class RegisterRequest
         {
             public required string Email { get; set; }
-            public required string Password { get; set; } // Treba se hashovati
+            public required string Password { get; set; }
             public required string FirstName { get; set; }
             public required string LastName { get; set; }
             public required string UserName { get; set; }
+
+            public bool IsAdmin { get; set; }
+            public bool IsOwner { get; set; }
+            public bool IsUser { get; set; }
         }
 
         public class RegisterResponse
         {
             public Account Account { get; set; }
-            // public required MyAuthInfo? MyAuthInfo { get; set; }
-            // public string Token { get; internal set; }
         }
     }
 }

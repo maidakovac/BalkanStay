@@ -2,15 +2,14 @@ import { Component } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 
-interface TwoFactorRequest {
-  userId: number;
-  token: string;
-}
-
 interface TwoFactorResponse {
   message: string;
   token: string;
-  myAuthInfo: any;
+  myAuthInfo: {
+    isAdmin: boolean;
+    isOwner: boolean;
+    isUser: boolean;
+  };
 }
 
 @Component({
@@ -50,8 +49,6 @@ export class TwoFactorComponent {
 
     console.log('🔐 Sending 2FA verification:', { userId: this.userId, token: this.code });
 
-
-
     this.http.post<TwoFactorResponse>('http://localhost:8000/auth/verify-2fa', {
       userId: this.userId,
       token: this.code
@@ -59,7 +56,17 @@ export class TwoFactorComponent {
       next: (response) => {
         console.log('✅ 2FA verification successful, received token:', response.token);
         localStorage.setItem('my-auth-token', JSON.stringify(response));
-        this.router.navigate(['/public/home']);
+
+        const role = response.myAuthInfo;
+        if (role?.isAdmin) {
+          this.router.navigate(['/admin/dashboard']);
+        } else if (role?.isOwner) {
+          this.router.navigate(['/owner/dashboard']);
+        } else if (role?.isUser) {
+          this.router.navigate(['/public/home']);
+        } else {
+          this.router.navigate(['/public/home']);
+        }
       },
       error: (error: any) => {
         this.errorMessage = 'Invalid 2FA code';
@@ -82,10 +89,9 @@ export class TwoFactorComponent {
       { userId: this.userId, token: '' }
     ).subscribe({
       next: (response) => {
-        console.log(' 2FA reset successful:', response);
+        console.log('🔄 2FA reset successful:', response);
 
         if (response.token) {
-          console.log('🔑 Storing new 2FA token:', response.token);
           localStorage.setItem('2fa-token', response.token);
         }
 
@@ -93,13 +99,9 @@ export class TwoFactorComponent {
         alert('A new 2FA code has been sent to your email.');
       },
       error: (error: any) => {
-        console.error('Error resetting 2FA:', error);
+        console.error('❌ Error resetting 2FA:', error);
         this.errorMessage = error.error?.message || 'Failed to reset 2FA. Please try again.';
       }
     });
   }
-
-
-
-
 }

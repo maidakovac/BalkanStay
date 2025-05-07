@@ -30,14 +30,14 @@ namespace RS1_2024_25.API.Endpoints.AuthEndpoints
             var user = await _db.Accounts.FindAsync(request.UserId);
             if (user == null)
             {
-                Console.WriteLine("❌ [ERROR] User not found.");
+                Console.WriteLine("[ERROR] User not found.");
                 return Unauthorized(new TwoFactorResponse { Message = "User not found." });
             }
 
             var isValid = await _twoFactorAuthService.Verify2FAToken(user.AccountID, request.Token);
             if (!isValid)
             {
-                Console.WriteLine("❌ [ERROR] Invalid or expired 2FA token.");
+                Console.WriteLine("[ERROR] Invalid or expired 2FA token.");
                 return Unauthorized(new TwoFactorResponse { Message = "Invalid or expired 2FA code." });
             }
 
@@ -48,11 +48,11 @@ namespace RS1_2024_25.API.Endpoints.AuthEndpoints
             var authInfo = _authService.GetAuthInfo(newAuthToken);
             if (authInfo == null || !authInfo.IsLoggedIn)
             {
-                Console.WriteLine("❌ [ERROR] MyAuthInfo is null or user is not logged in.");
+                Console.WriteLine("[ERROR] MyAuthInfo is null or user is not logged in.");
             }
             else
             {
-                Console.WriteLine($"✅ [SUCCESS] MyAuthInfo Retrieved: {authInfo.Username}");
+                Console.WriteLine($"[SUCCESS] MyAuthInfo Retrieved: {authInfo.Username}");
             }
 
             return Ok(new TwoFactorResponse

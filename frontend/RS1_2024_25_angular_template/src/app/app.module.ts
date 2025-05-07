@@ -21,10 +21,12 @@ import { FormsModule } from '@angular/forms';
 import {AuthRoutingModule} from './modules/auth/auth-routing.module';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { ReviewComponent } from './review/review.component';
+import { DashboardComponent } from './modules/owner/dashboard/dashboard.component';
 
 @NgModule({
   declarations: [
     AppComponent,
+    DashboardComponent,
 
 
 

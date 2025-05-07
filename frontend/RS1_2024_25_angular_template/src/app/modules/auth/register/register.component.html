@@ -5,6 +5,15 @@
   <h2>Register</h2>
   <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
 
+    <div class="form-group select-container">
+      <select id="role" formControlName="role" required>
+        <option value="" disabled selected hidden>-- Select role --</option>
+        <option value="User">User</option>
+        <option value="Owner">Owner</option>
+        <option value="Admin">Admin</option>
+      </select>
+    </div>
+
     <div class="form-group">
       <div class="input-container">
         <input type="text" id="firstName" formControlName="firstName" required>
