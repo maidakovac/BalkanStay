@@ -32,7 +32,6 @@ import {MatIconModule} from '@angular/material/icon';
 
 @NgModule({
   declarations: [
-    DashboardComponent,
     DestinationComponent,
     AdminLayoutComponent,
     ReservationComponent,
@@ -47,6 +46,7 @@ import {MatIconModule} from '@angular/material/icon';
     AdminRoutingModule,
     FormsModule,
     SharedModule,
+    DashboardComponent,
     MatButton,
     MatTable,
     MatHeaderCell,
