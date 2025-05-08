@@ -22,6 +22,7 @@ import {MatSortModule} from '@angular/material/sort';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {FooterComponent} from './footer/footer.component';
 import { HeaderComponent } from './header/header.component';
+import { TranslateModule } from '@ngx-translate/core';
 
 
 @NgModule({
@@ -53,7 +54,8 @@ import { HeaderComponent } from './header/header.component';
     MatSortModule,
     MatPaginatorModule,
     RouterLinkActive,
-    RouterOutlet
+    RouterOutlet,
+    TranslateModule
   ],
   exports: [
     UnauthorizedComponent, // Omogućavamo ponovno korištenje UnauthorizedComponent

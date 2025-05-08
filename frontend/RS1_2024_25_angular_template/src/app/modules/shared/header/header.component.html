@@ -16,13 +16,22 @@
 
   <div class="menu">
     <ul>
-      <li routerLink="/public/home" routerLinkActive="active">Home</li>
-      <li routerLink="/public/about" routerLinkActive="active">About</li>
-      <li routerLink="/public/contact-us" routerLinkActive="active">Contact us</li>
+      <li routerLink="/public/home" routerLinkActive="active">{{ 'NAV.HOME' | translate }}</li>
+      <li routerLink="/public/about" routerLinkActive="active">{{ 'NAV.ABOUT' | translate }}</li>
+      <li routerLink="/public/contact-us" routerLinkActive="active">{{ 'NAV.CONTACT' | translate }}</li>
     </ul>
   </div>
 
+  <div class="language-switcher">
+    <button
+      [ngClass]="{ 'active': currentLang === 'en' }"
+      (click)="changeLanguage('en')">EN</button>
+    <button
+      [ngClass]="{ 'active': currentLang === 'bhs' }"
+      (click)="changeLanguage('bhs')">BHS</button>
   </div>
+
+</div>
 
 
 

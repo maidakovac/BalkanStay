@@ -15,5 +15,10 @@
     "ROLE_USER": "User",
     "ROLE_OWNER": "Owner",
     "ROLE_ADMIN": "Administrator"
+  },
+  "NAV": {
+    "HOME": "Home",
+    "ABOUT": "About",
+    "CONTACT": "Contact us"
   }
 }

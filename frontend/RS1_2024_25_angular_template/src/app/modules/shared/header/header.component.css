@@ -1,4 +1,3 @@
-
 .users {
   display: flex;
   align-items: center;
@@ -26,6 +25,28 @@
   box-sizing: border-box;
   border: 1px solid #1a2e35;
   transition: border-radius 0.2s ease-in-out;
+}
+
+.language-switcher {
+  display: flex;
+  align-items: center;
+  margin-left: 20px;
+}
+
+.language-switcher button {
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 5px 10px;
+  margin: 0 5px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.language-switcher button.active {
+  background:  #1a2e35;
+  color: white;
+  border-color:  #1a2e35;
 }
 
 

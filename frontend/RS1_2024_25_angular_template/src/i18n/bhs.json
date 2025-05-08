@@ -15,5 +15,10 @@
     "ROLE_USER": "Korisnik",
     "ROLE_OWNER": "Vlasnik",
     "ROLE_ADMIN": "Administrator"
+  },
+  "NAV": {
+    "HOME": "Početna",
+    "ABOUT": "O nama",
+    "CONTACT": "Kontakt"
   }
 }
