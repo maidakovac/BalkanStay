@@ -315,7 +315,9 @@ export class MyProfileComponent implements OnInit {
         console.log('Loading user data with userId:', userId);
         console.log('Token:', token);
 
+
         this.http.get<UserProfile>(`${this.apiUrl}/User/Get/${userId}`, {
+
           headers: {
             'my-auth-token': token
           }
@@ -371,7 +373,7 @@ export class MyProfileComponent implements OnInit {
   // Booking actions
   cancelBooking(bookingId: number) {
     if (confirm('Are you sure you want to cancel this booking?')) {
-      this.http.put(`${this.apiUrl}/Reservation/Cancel/${bookingId}`, {})
+      this.http.put(`${this.apiUrl}/Reservation/Cancel?ReservationID=${bookingId}`, {})
         .subscribe({
           next: () => {
             this.loadUserBookings(); // Reload bookings after cancellation
@@ -384,6 +386,7 @@ export class MyProfileComponent implements OnInit {
         });
     }
   }
+
 
   viewBookingDetails(reservationId: number) {
     const booking = this.bookings.find(b => b.reservationID === reservationId);
@@ -670,16 +673,21 @@ export class MyProfileComponent implements OnInit {
         }).subscribe({
           next: (reviews) => {
             const userReviews = reviews.filter(r => r.accountID === userId);
-
             const reviewsWithApartments: Review[] = [];
 
             userReviews.forEach(review => {
-              this.http.get<Apartment>(`${this.apiUrl}/Apartment/GetById/${review.apartmentId}`, {
+              // Dodaj .id ako ne postoji
+              const normalizedReview = {
+                ...review,
+                id: (review as any).id || (review as any).reviewID // mapira ReviewID ako je potrebno
+              };
+
+              this.http.get<Apartment>(`${this.apiUrl}/Apartment/GetById/${normalizedReview.apartmentId}`, {
                 headers: { 'my-auth-token': token }
               }).subscribe({
                 next: (apartment) => {
                   reviewsWithApartments.push({
-                    ...review,
+                    ...normalizedReview,
                     apartment: apartment
                   });
 
@@ -714,12 +722,19 @@ export class MyProfileComponent implements OnInit {
 
 
 
+
   editReview(reviewId: number) {
     // Implement edit functionality
     console.log('Editing review:', reviewId);
   }
 
   deleteReview(reviewId: number) {
+    if (!reviewId) {
+      console.error('Review ID is undefined!');
+      this.errorMessage = 'Review ID is missing.';
+      return;
+    }
+
     if (confirm('Are you sure you want to delete this review?')) {
       const authToken = localStorage.getItem('my-auth-token');
       if (authToken) {
@@ -741,6 +756,7 @@ export class MyProfileComponent implements OnInit {
       }
     }
   }
+
 
   private loadApartmentDetails(apartmentId: number) {
     const authToken = localStorage.getItem('my-auth-token');

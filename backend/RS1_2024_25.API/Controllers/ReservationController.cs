@@ -63,7 +63,7 @@ namespace RS1_2024_25.API.Controllers
             var reservations = _DbContext.Reservations
                                 .Include(x => x.Apartment)
                                 .FirstOrDefault(a => ReservationID == ReservationID);
-                                    
+
             if (reservations == null)
             {
                 return BadRequest();
@@ -98,11 +98,11 @@ namespace RS1_2024_25.API.Controllers
         [HttpPost] /// INSERT
         public ActionResult Insert(ReservationInsertVM x)
         {
-            
+
             bool isOverlapping = _DbContext.Reservations.Any(r =>
                 r.ApartmentId == x.ApartmentId &&
-                r.Status && 
-                !(r.EndDate <= x.StartDate || r.StartDate >= x.EndDate) && 
+                r.Status &&
+                !(r.EndDate <= x.StartDate || r.StartDate >= x.EndDate) &&
                 !(r.EndDate == x.StartDate || r.StartDate == x.EndDate) // iskljucujemo prvi i posljednji dan rezervacije
             );
 
@@ -162,6 +162,25 @@ namespace RS1_2024_25.API.Controllers
 
             return Ok(occupiedDates);
         }
+
+
+        [HttpPut]
+        public ActionResult Cancel(int ReservationID)
+        {
+            var reservation = _DbContext.Reservations.Find(ReservationID);
+            if (reservation == null)
+                return NotFound("Reservation not found");
+
+            reservation.Status = false;
+            _DbContext.SaveChanges();
+
+            return Ok(new { message = "Reservation cancelled." });
+        }
+
+
+
+
+
 
     }
 }
