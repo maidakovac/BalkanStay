@@ -1,16 +1,17 @@
-<p>admin-layout works!</p>
-
-<nav>
-  <ul>
-    <li><a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a></li>
-    <li><a routerLink="/admin/cities1" routerLinkActive="active">Cities1 (ngModel)</a></li>
-    <li><a routerLink="/admin/cities2" routerLinkActive="active">Cities2 (Reactive forms)</a></li>
-    <li><a routerLink="/admin/destination" routerLinkActive="active">Destination</a></li>
-    <li><a routerLink="/admin/order" routerLinkActive="active">Reservations</a></li>
-    <li><a routerLink="/auth/logout">Logout</a></li>
-  </ul>
+<nav class="admin-nav">
+  <div class="nav-left">
+    <ul>
+      <li><a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a></li>
+      <li><a routerLink="/admin/cities1" routerLinkActive="active">Manage Cities</a></li>
+      <li><a routerLink="/admin/destination" routerLinkActive="active">Destinations</a></li>
+      <li><a routerLink="/admin/order" routerLinkActive="active">Reservations</a></li>
+    </ul>
+  </div>
+  <div class="nav-right">
+    <a routerLink="/auth/logout" class="logout-link">Logout</a>
+  </div>
 </nav>
 
-<div style="border: 1px solid red">
+<div class="admin-content">
   <router-outlet></router-outlet>
 </div>

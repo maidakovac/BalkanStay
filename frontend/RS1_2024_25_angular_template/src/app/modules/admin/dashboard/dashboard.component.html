@@ -1,11 +1,12 @@
 <div class="dashboard-container">
+
   <!-- Administrators Section -->
   <section class="dashboard-section">
     <div class="section-header">
-      <h2>Upravljanje administratorima</h2>
+      <h2>Manage Administrators</h2>
       <button mat-raised-button color="primary" (click)="addAdmin()">
         <mat-icon>add</mat-icon>
-        Dodaj administratora
+        Add Administrator
       </button>
     </div>
 
@@ -17,7 +18,7 @@
         </ng-container>
 
         <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef>Ime</th>
+          <th mat-header-cell *matHeaderCellDef>Name</th>
           <td mat-cell *matCellDef="let admin">{{admin.firstName}} {{admin.lastName}}</td>
         </ng-container>
 
@@ -27,17 +28,17 @@
         </ng-container>
 
         <ng-container matColumnDef="userName">
-          <th mat-header-cell *matHeaderCellDef>Korisničko ime</th>
+          <th mat-header-cell *matHeaderCellDef>Username</th>
           <td mat-cell *matCellDef="let admin">{{admin.userName}}</td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>Akcije</th>
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
           <td mat-cell *matCellDef="let admin">
-            <button mat-icon-button color="primary" (click)="editAdmin(admin)" class="action-button">
+            <button mat-icon-button color="primary" (click)="editAdmin(admin)">
               <mat-icon>edit</mat-icon>
             </button>
-            <button mat-icon-button color="warn" (click)="deleteAdmin(admin.id)" class="action-button">
+            <button mat-icon-button color="warn" (click)="deleteAdmin(admin.id)">
               <mat-icon>delete</mat-icon>
             </button>
           </td>
@@ -52,7 +53,7 @@
   <!-- Users Section -->
   <section class="dashboard-section">
     <div class="section-header">
-      <h2>Upravljanje korisnicima</h2>
+      <h2>Manage Users</h2>
     </div>
 
     <div class="table-container">
@@ -63,7 +64,7 @@
         </ng-container>
 
         <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef>Ime</th>
+          <th mat-header-cell *matHeaderCellDef>Name</th>
           <td mat-cell *matCellDef="let user">{{user.firstName}} {{user.lastName}}</td>
         </ng-container>
 
@@ -73,12 +74,12 @@
         </ng-container>
 
         <ng-container matColumnDef="userName">
-          <th mat-header-cell *matHeaderCellDef>Korisničko ime</th>
+          <th mat-header-cell *matHeaderCellDef>Username</th>
           <td mat-cell *matCellDef="let user">{{user.userName}}</td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>Akcije</th>
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
           <td mat-cell *matCellDef="let user">
             <button mat-icon-button color="warn" (click)="deleteUser(user.id)">
               <mat-icon>delete</mat-icon>
@@ -95,10 +96,10 @@
   <!-- Apartments Section -->
   <section class="dashboard-section">
     <div class="section-header">
-      <h2>Upravljanje apartmanima</h2>
+      <h2>Manage Apartments</h2>
       <button mat-raised-button color="primary" (click)="addApartment()">
         <mat-icon>add</mat-icon>
-        Dodaj apartman
+        Add Apartment
       </button>
     </div>
 
@@ -110,27 +111,27 @@
         </ng-container>
 
         <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef>Naziv</th>
+          <th mat-header-cell *matHeaderCellDef>Name</th>
           <td mat-cell *matCellDef="let apartment">{{apartment.name}}</td>
         </ng-container>
 
         <ng-container matColumnDef="location">
-          <th mat-header-cell *matHeaderCellDef>Lokacija</th>
+          <th mat-header-cell *matHeaderCellDef>Location</th>
           <td mat-cell *matCellDef="let apartment">{{apartment.location}}</td>
         </ng-container>
 
         <ng-container matColumnDef="price">
-          <th mat-header-cell *matHeaderCellDef>Cijena</th>
-          <td mat-cell *matCellDef="let apartment">{{apartment.price}} KM</td>
+          <th mat-header-cell *matHeaderCellDef>Price</th>
+          <td mat-cell *matCellDef="let apartment">{{apartment.price}} BAM</td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>Akcije</th>
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
           <td mat-cell *matCellDef="let apartment">
-            <button mat-icon-button color="primary" (click)="editApartment(apartment)" class="action-button">
+            <button mat-icon-button color="primary" (click)="editApartment(apartment)">
               <mat-icon>edit</mat-icon>
             </button>
-            <button mat-icon-button color="warn" (click)="deleteApartment(apartment.id)" class="action-button">
+            <button mat-icon-button color="warn" (click)="deleteApartment(apartment.id)">
               <mat-icon>delete</mat-icon>
             </button>
           </td>
@@ -141,4 +142,50 @@
       </table>
     </div>
   </section>
+
+  <!-- Cities Section -->
+  <section class="dashboard-section">
+    <div class="section-header">
+      <h2>Manage Cities</h2>
+      <button mat-raised-button color="primary" (click)="addCity()">
+        <mat-icon>add_location</mat-icon>
+        Add City
+      </button>
+    </div>
+
+    <div class="table-container">
+      <table mat-table [dataSource]="cities" class="mat-elevation-z8">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let city">{{ city.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>City Name</th>
+          <td mat-cell *matCellDef="let city">{{ city.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="country">
+          <th mat-header-cell *matHeaderCellDef>Country</th>
+          <td mat-cell *matCellDef="let city">{{ city.country.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let city">
+            <button mat-icon-button color="primary" (click)="editCity(city)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteCity(city.id)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="['id', 'name', 'country', 'actions']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['id', 'name', 'country', 'actions'];"></tr>
+      </table>
+    </div>
+  </section>
+
 </div>

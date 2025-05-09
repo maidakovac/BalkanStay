@@ -17,7 +17,6 @@ import { MatTableModule } from '@angular/material/table';
   ]
 })
 export class DashboardComponent {
-  // Primjer podataka za prikaz
   admins = [
     { id: 1, firstName: 'Admin', lastName: 'Admin', email: 'admin@example.com', userName: 'admin' },
     { id: 2, firstName: 'Super', lastName: 'Admin', email: 'super@example.com', userName: 'superadmin' }
@@ -29,42 +28,52 @@ export class DashboardComponent {
   ];
 
   apartments = [
-    { id: 1, name: 'Apartman 1', location: 'Sarajevo', price: 100 },
-    { id: 2, name: 'Apartman 2', location: 'Mostar', price: 150 }
+    { id: 1, name: 'Apartment 1', location: 'Sarajevo', price: 100 },
+    { id: 2, name: 'Apartment 2', location: 'Mostar', price: 150 }
+  ];
+
+  cities = [
+    { id: 1, name: 'Sarajevo', country: { name: 'Bosnia and Herzegovina' } },
+    { id: 2, name: 'Zagreb', country: { name: 'Croatia' } }
   ];
 
   addAdmin() {
-    // TODO: Implementirati dijalog za dodavanje administratora
-    console.log('Dodaj administratora');
+    console.log('Add admin');
   }
 
   deleteAdmin(id: number) {
-    // TODO: Implementirati brisanje administratora
-    console.log('Brisanje administratora:', id);
-  }
-
-  deleteUser(id: number) {
-    // TODO: Implementirati brisanje korisnika
-    console.log('Brisanje korisnika:', id);
-  }
-
-  addApartment() {
-    // TODO: Implementirati dijalog za dodavanje apartmana
-    console.log('Dodaj apartman');
-  }
-
-  deleteApartment(id: number) {
-    // TODO: Implementirati brisanje apartmana
-    console.log('Brisanje apartmana:', id);
+    console.log('Delete admin:', id);
   }
 
   editAdmin(admin: any) {
-    // TODO: Implementirati dijalog za editovanje administratora
-    console.log('Editovanje administratora:', admin);
+    console.log('Edit admin:', admin);
+  }
+
+  deleteUser(id: number) {
+    console.log('Delete user:', id);
+  }
+
+  addApartment() {
+    console.log('Add apartment');
   }
 
   editApartment(apartment: any) {
-    // TODO: Implementirati dijalog za editovanje apartmana
-    console.log('Editovanje apartmana:', apartment);
+    console.log('Edit apartment:', apartment);
+  }
+
+  deleteApartment(id: number) {
+    console.log('Delete apartment:', id);
+  }
+
+  addCity() {
+    console.log('Add city');
+  }
+
+  editCity(city: any) {
+    console.log('Edit city:', city);
+  }
+
+  deleteCity(id: number) {
+    console.log('Delete city:', id);
   }
 }
