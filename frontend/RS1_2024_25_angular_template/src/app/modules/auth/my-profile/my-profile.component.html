@@ -35,12 +35,13 @@
       </div>
     </div>
 
-    <div class="main-content">
-      <div *ngIf="isLoading" class="loading-spinner">Loading...</div>
+
+    <div class="main-content" [@fadeAnimation]>
+    <div *ngIf="isLoading" class="loading-spinner">Loading...</div>
       <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
       <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
 
-      <div *ngIf="selectedMenuItem === 'Edit Profile'">
+      <div *ngIf="selectedMenuItem === 'Edit Profile'" [@fadeAnimation]>
         <h2>{{ 'MY_PROFILE.EDIT_PROFILE' | translate }}</h2>
         <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
           <input type="hidden" formControlName="cityID">
@@ -84,7 +85,7 @@
       </div>
 
 
-      <div *ngIf="selectedMenuItem === 'My Travels'" class="travels-section">
+      <div *ngIf="selectedMenuItem === 'My Travels'" class="travels-section" [@fadeAnimation]>
         <h2>{{ 'MY_PROFILE.MY_TRAVELS' | translate }}</h2>
         <div *ngIf="travels.length === 0" class="no-travels">
           <p>{{ 'MY_PROFILE.NO_TRAVELS' | translate }}</p>
@@ -155,7 +156,7 @@
         </div>
       </div>
 
-      <div *ngIf="selectedMenuItem === 'Payments'">
+      <div *ngIf="selectedMenuItem === 'Payments'" [@fadeAnimation]>
         <h2>{{ 'MY_PROFILE.PAYMENTS' | translate }}</h2>
         <div class="payments-summary">
           <div class="summary-card">
@@ -180,7 +181,7 @@
         </div>
       </div>
 
-      <div *ngIf="selectedMenuItem === 'My Reviews'" class="reviews-section">
+      <div *ngIf="selectedMenuItem === 'My Reviews'" class="reviews-section" [@fadeAnimation]>
         <h2>{{ 'MY_PROFILE.MY_REVIEWS' | translate }}</h2>
         <div *ngIf="reviews.length === 0" class="no-reviews">
           <p>{{ 'MY_PROFILE.NO_REVIEWS' | translate }}</p>
@@ -216,7 +217,7 @@
 
 <ng-container *ngIf="isModalOpen">
   <div class="modal-overlay">
-    <div class="modal-content">
+    <div class="modal-content" [@modalAnimation]>
       <div class="modal-header">
         <h2>{{ 'MY_PROFILE.RESERVATION_INFO' | translate }}</h2>
         <button class="close-button" (click)="closeModal()">×</button>
@@ -273,6 +274,7 @@
       </div>
     </div>
   </div>
+
 </ng-container>
 
 <app-footer></app-footer>

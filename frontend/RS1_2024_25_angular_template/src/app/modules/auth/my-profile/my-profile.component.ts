@@ -1,6 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import {
+  trigger,
+  transition,
+  style,
+  animate,
+} from '@angular/animations';
+
 
 interface UserImage {
   userImageID: number;
@@ -109,7 +116,19 @@ interface ApartmentDetails extends Apartment {
   selector: 'app-my-profile',
   standalone: false,
   templateUrl: './my-profile.component.html',
-  styleUrl: './my-profile.component.css'
+  styleUrl: './my-profile.component.css',
+  animations: [
+    trigger('fadeAnimation', [
+      transition(':enter', [
+        style({ opacity: 0 }),
+        animate('400ms ease-in', style({ opacity: 1 }))
+      ]),
+      transition(':leave', [
+        animate('300ms ease-out', style({ opacity: 0 }))
+      ])
+    ])
+  ]
+
 })
 export class MyProfileComponent implements OnInit {
   selectedMenuItem: string = 'Edit Profile'; // Default selected item
