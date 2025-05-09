@@ -33,7 +33,14 @@ export class RegisterComponent {
   onRegister() {
     if (this.registerForm.invalid) return;
 
-    const registerData: RegisterRequest = this.registerForm.value;
+    const selectedRole = this.registerForm.get('role')?.value;
+
+    const registerData: RegisterRequest = {
+      ...this.registerForm.value,
+      isUser: selectedRole === 'user',
+      isOwner: selectedRole === 'owner',
+      isAdmin: false // Ne dozvoljavamo registraciju kao admin
+    };
 
     this.authService.register(registerData).subscribe({
       next: (response) => {
@@ -41,12 +48,12 @@ export class RegisterComponent {
         this.router.navigateByUrl('/auth/login');
       },
       error: (error) => {
-        // Pokušaj prevesti poruku ako postoji ključ
         this.translate.get('REGISTER.ERROR').subscribe(translated => {
           this.errorMessage = translated || error.message;
         });
       }
     });
   }
+
 
 }

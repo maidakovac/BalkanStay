@@ -10,18 +10,18 @@ namespace RS1_2024_25.API.Data.Models
 {
     public class User : Account
     {
-        public string Phone { get; set; }
+        public string? Phone { get; set; }
         public DateTime CreatedAt { get; set; }
-        public int GenderID { get; set; }
-        public int CityID { get; set; }
+        public int? GenderID { get; set; }
+        public int? CityID { get; set; }
 
         [ForeignKey(nameof(CityID))]
         [JsonIgnore]
-        public City City { get; set; }
+        public City? City { get; set; }
 
         [ForeignKey(nameof(GenderID))]
         [JsonIgnore]
-        public Gender Gender { get; set; }
+        public Gender? Gender { get; set; }
 
         [JsonIgnore]
         public ICollection<Favorite> Favorites { get; set; }

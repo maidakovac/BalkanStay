@@ -20,7 +20,7 @@ namespace RS1_2024_25.API.Services
                 var mail = new MailMessage
                 {
                     From = new MailAddress(_senderEmail),
-                    Subject = "Password Reset Request",
+                    Subject = "Verification Required for Your Account",
                     Body = $"<p>Click the link below:</p><p><a href='{resetUrl}'>{resetUrl}</a></p>",
                     IsBodyHtml = true
                 };

@@ -48,13 +48,14 @@
 
     <!-- Role selection -->
     <div class="form-group select-container">
+      <label for="role">{{ 'REGISTER.ROLE' | translate }}</label>
       <select id="role" formControlName="role" required>
-        <option value="" disabled hidden>{{ 'REGISTER.ROLE' | translate }}</option>
+        <option value="" disabled hidden>-- {{ 'REGISTER.ROLE' | translate }} --</option>
         <option value="user">{{ 'REGISTER.ROLE_USER' | translate }}</option>
         <option value="owner">{{ 'REGISTER.ROLE_OWNER' | translate }}</option>
-        <option value="admin">{{ 'REGISTER.ROLE_ADMIN' | translate }}</option>
       </select>
     </div>
+
 
 
 

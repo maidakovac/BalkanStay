@@ -1,20 +1,14 @@
-<!-- Main content -->
+<!-- Translated HTML for My Profile -->
 <app-header></app-header>
 <div class="main-container" [class.content-blur]="isModalOpen">
   <div class="profile-page-container">
-    <!-- Left Sidebar -->
     <div class="sidebar">
       <div class="profile-image-section">
         <div class="profile-image-container">
           <img [src]="profileImageUrl" alt="Profile Picture" class="profile-image" [class.loading]="isImageLoading">
           <label for="imageInput" class="image-upload-icon">
             <i class="fas fa-camera"></i>
-            <input
-              type="file"
-              id="imageInput"
-              accept="image/*"
-              (change)="onImageSelected($event)"
-              style="display: none;">
+            <input type="file" id="imageInput" accept="image/*" (change)="onImageSelected($event)" style="display: none;">
           </label>
           <div class="loading-spinner" *ngIf="isImageLoading">
             <i class="fas fa-spinner fa-spin"></i>
@@ -24,139 +18,116 @@
 
       <div class="menu-items">
         <div class="menu-item" [class.active]="selectedMenuItem === 'Edit Profile'" (click)="selectMenuItem('Edit Profile')">
-          <i class="fas fa-user"></i> Edit Profile
+          <i class="fas fa-user"></i> {{ 'MY_PROFILE.EDIT_PROFILE' | translate }}
         </div>
         <div class="menu-item" [class.active]="selectedMenuItem === 'My Travels'" (click)="selectMenuItem('My Travels')">
-          <i class="fas fa-plane"></i> My Travels
+          <i class="fas fa-plane"></i> {{ 'MY_PROFILE.MY_TRAVELS' | translate }}
         </div>
         <div class="menu-item" [class.active]="selectedMenuItem === 'My Bookings'" (click)="selectMenuItem('My Bookings')">
-          <i class="fas fa-book"></i> My Bookings
+          <i class="fas fa-book"></i> {{ 'MY_PROFILE.MY_BOOKINGS' | translate }}
         </div>
         <div class="menu-item" [class.active]="selectedMenuItem === 'Payments'" (click)="selectMenuItem('Payments')">
-          <i class="fas fa-credit-card"></i> Payments
+          <i class="fas fa-credit-card"></i> {{ 'MY_PROFILE.PAYMENTS' | translate }}
         </div>
         <div class="menu-item" [class.active]="selectedMenuItem === 'My Reviews'" (click)="selectMenuItem('My Reviews')">
-          <i class="fas fa-star"></i> My Reviews
+          <i class="fas fa-star"></i> {{ 'MY_PROFILE.MY_REVIEWS' | translate }}
         </div>
       </div>
     </div>
 
-    <!-- Main Content Area -->
     <div class="main-content">
-      <!-- Loading Spinner -->
-      <div *ngIf="isLoading" class="loading-spinner">
-        Loading...
-      </div>
+      <div *ngIf="isLoading" class="loading-spinner">Loading...</div>
+      <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+      <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
 
-      <!-- Success Message -->
-      <div *ngIf="successMessage" class="alert alert-success">
-        {{ successMessage }}
-      </div>
-
-      <!-- Error Message -->
-      <div *ngIf="errorMessage" class="alert alert-danger">
-        {{ errorMessage }}
-      </div>
-
-      <!-- Edit Profile Form -->
       <div *ngIf="selectedMenuItem === 'Edit Profile'">
-        <h2>Edit Profile</h2>
+        <h2>{{ 'MY_PROFILE.EDIT_PROFILE' | translate }}</h2>
         <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
-          <!-- Hidden fields for cityID and genderID -->
           <input type="hidden" formControlName="cityID">
           <input type="hidden" formControlName="genderID">
 
           <div class="form-row">
             <div class="form-group">
-              <label for="firstName">First Name</label>
+              <label for="firstName">{{ 'REGISTER.FIRST_NAME' | translate }}</label>
               <input type="text" id="firstName" formControlName="firstName" class="form-control">
             </div>
-
             <div class="form-group">
-              <label for="lastName">Last Name</label>
+              <label for="lastName">{{ 'REGISTER.LAST_NAME' | translate }}</label>
               <input type="text" id="lastName" formControlName="lastName" class="form-control">
             </div>
           </div>
 
           <div class="form-group">
-            <label for="username">Username</label>
+            <label for="username">{{ 'REGISTER.USERNAME' | translate }}</label>
             <input type="text" id="username" formControlName="username" class="form-control">
           </div>
 
           <div class="form-group">
-            <label for="email">Email</label>
+            <label for="email">{{ 'REGISTER.EMAIL' | translate }}</label>
             <input type="email" id="email" formControlName="email" class="form-control">
           </div>
 
           <div class="form-group">
-            <label for="phone">Phone Number</label>
+            <label for="phone">{{ 'MY_PROFILE.PHONE' | translate }}</label>
             <input type="text" id="phone" formControlName="phone" class="form-control">
           </div>
 
           <div class="button-group">
             <button type="submit" class="btn btn-save" [disabled]="!profileForm.valid || isLoading">
-              Save Changes
+              {{ 'MY_PROFILE.SAVE_CHANGES' | translate }}
             </button>
             <button type="button" class="btn btn-secondary" (click)="loadUserData()">
-              Reset
+              {{ 'MY_PROFILE.RESET' | translate }}
             </button>
           </div>
         </form>
       </div>
 
-      <!-- My Travels Section -->
+
       <div *ngIf="selectedMenuItem === 'My Travels'" class="travels-section">
-        <h2>My Travels</h2>
-
+        <h2>{{ 'MY_PROFILE.MY_TRAVELS' | translate }}</h2>
         <div *ngIf="travels.length === 0" class="no-travels">
-          <p>You don't have any travels yet.</p>
+          <p>{{ 'MY_PROFILE.NO_TRAVELS' | translate }}</p>
         </div>
-
         <div class="travels-grid">
           <div *ngFor="let travel of travels" class="travel-card">
             <div class="travel-header">
               <h3>{{ travel.apartment.city }}</h3>
             </div>
-
             <div class="travel-details">
               <div class="travel-info">
                 <p><strong>Date:</strong> {{ travel.startDate | date }} - {{ travel.endDate | date }}</p>
                 <p><strong>Duration:</strong> {{ travel.duration }} days</p>
                 <p><strong>Accommodation:</strong> {{ travel.apartment.name }}</p>
-                <p><strong>Location:</strong> {{ travel.apartment.cityName }} - {{ travel.apartment.adress }}</p>
+                <p><strong>{{ 'MY_PROFILE.LOCATION' | translate }}:</strong> {{ travel.apartment.cityName }} - {{ travel.apartment.adress }}</p>
               </div>
             </div>
-
             <div class="travel-actions">
               <button class="btn btn-primary" (click)="viewTravelDetails(travel.reservationID)">
-                View Details
+                {{ 'MY_PROFILE.VIEW_DETAILS' | translate }}
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- My Bookings Section -->
       <div *ngIf="selectedMenuItem === 'My Bookings'" class="bookings-section">
-        <h2>My Bookings</h2>
-
+        <h2>{{ 'MY_PROFILE.MY_BOOKINGS' | translate }}</h2>
         <div *ngIf="bookings.length === 0" class="no-bookings">
-          <p>You don't have any bookings yet.</p>
+          <p>{{ 'MY_PROFILE.NO_BOOKINGS' | translate }}</p>
         </div>
-
         <div class="bookings-grid">
           <div *ngFor="let booking of bookings" class="booking-card">
             <div class="booking-details">
               <h3>Reservation #{{ booking.reservationID }}</h3>
-
               <div class="booking-info">
                 <div class="info-item">
                   <i class="fas fa-calendar-check"></i>
-                  <span>Check-in: {{ booking.startDate | date:'mediumDate' }}</span>
+                  <span>{{ 'MY_PROFILE.CHECK_IN' | translate }}: {{ booking.startDate | date:'mediumDate' }}</span>
                 </div>
                 <div class="info-item">
                   <i class="fas fa-calendar-times"></i>
-                  <span>Check-out: {{ booking.endDate | date:'mediumDate' }}</span>
+                  <span>{{ 'MY_PROFILE.CHECK_OUT' | translate }}: {{ booking.endDate | date:'mediumDate' }}</span>
                 </div>
                 <div class="info-item">
                   <i class="fas fa-home"></i>
@@ -165,22 +136,18 @@
                 <div class="info-item">
                   <i class="fas fa-check-circle" *ngIf="booking.status"></i>
                   <i class="fas fa-times-circle" *ngIf="!booking.status"></i>
-                  <span>Status: {{ booking.status ? 'Active' : 'Cancelled' }}</span>
+                  <span>{{ booking.status ? ('MY_PROFILE.ACTIVE' | translate) : ('MY_PROFILE.CANCELLED' | translate) }}</span>
                 </div>
               </div>
-
               <div class="booking-status" [ngClass]="booking.status ? 'active' : 'cancelled'">
-                {{ booking.status ? 'Active' : 'Cancelled' }}
+                {{ booking.status ? ('MY_PROFILE.ACTIVE' | translate) : ('MY_PROFILE.CANCELLED' | translate) }}
               </div>
-
               <div class="booking-actions">
                 <button class="btn btn-primary" (click)="viewBookingDetails(booking.reservationID)">
-                  View Details
+                  {{ 'MY_PROFILE.VIEW_DETAILS' | translate }}
                 </button>
-                <button *ngIf="booking.status"
-                        class="btn btn-danger"
-                        (click)="cancelBooking(booking.reservationID)">
-                  Cancel Booking
+                <button *ngIf="booking.status" class="btn btn-danger" (click)="cancelBooking(booking.reservationID)">
+                  {{ 'MY_PROFILE.CANCEL_BOOKING' | translate }}
                 </button>
               </div>
             </div>
@@ -188,16 +155,15 @@
         </div>
       </div>
 
-      <!-- Payments Section -->
       <div *ngIf="selectedMenuItem === 'Payments'">
-        <h2>Payments</h2>
+        <h2>{{ 'MY_PROFILE.PAYMENTS' | translate }}</h2>
         <div class="payments-summary">
           <div class="summary-card">
-            <h3>Total Spent</h3>
+            <h3>{{ 'MY_PROFILE.TOTAL_SPENT' | translate }}</h3>
             <p>€{{ totalSpent }}</p>
           </div>
           <div class="summary-card">
-            <h3>Upcoming Payments</h3>
+            <h3>{{ 'MY_PROFILE.UPCOMING_PAYMENTS' | translate }}</h3>
             <p>€{{ upcomingPayments }}</p>
           </div>
         </div>
@@ -207,24 +173,20 @@
             <p>Status: {{ payment.status }}</p>
             <p>Date: {{ payment.date | date:'mediumDate' }}</p>
             <p>Apartment: {{ payment.apartmentName }}</p>
-            <p>Price per night: €{{ payment.pricePerNight }}</p>
-            <p>Number of nights: {{ payment.nights }}</p>
-            <p class="total-amount">Total Amount: €{{ payment.amount }}</p>
+            <p>{{ 'MY_PROFILE.PRICE_PER_NIGHT' | translate }}: €{{ payment.pricePerNight }}</p>
+            <p>{{ 'MY_PROFILE.NIGHTS' | translate }}: {{ payment.nights }}</p>
+            <p class="total-amount">{{ 'MY_PROFILE.TOTAL_AMOUNT' | translate }}: €{{ payment.amount }}</p>
           </div>
         </div>
       </div>
 
-      <!-- My Reviews Section -->
       <div *ngIf="selectedMenuItem === 'My Reviews'" class="reviews-section">
-        <h2>My Reviews</h2>
-
+        <h2>{{ 'MY_PROFILE.MY_REVIEWS' | translate }}</h2>
         <div *ngIf="reviews.length === 0" class="no-reviews">
-          <p>You haven't written any reviews yet.</p>
+          <p>{{ 'MY_PROFILE.NO_REVIEWS' | translate }}</p>
         </div>
-
         <div class="reviews-grid">
           <div *ngFor="let review of reviews" class="review-card">
-            <!-- Apartment Info -->
             <div class="apartment-info">
               <h3>{{ review.apartment?.name }}</h3>
               <p class="location">
@@ -232,21 +194,17 @@
                 {{ review.apartment?.cityName }} - {{ review.apartment?.adress }}
               </p>
             </div>
-
-            <!-- Review Content -->
             <div class="review-content">
               <div class="rating">
                 <i class="fas fa-star" *ngFor="let star of [1,2,3,4,5].slice(0, review.rating)"></i>
                 <i class="far fa-star" *ngFor="let star of [1,2,3,4,5].slice(review.rating)"></i>
               </div>
               <p class="review-text">{{ review.comment }}</p>
-              <p class="review-date">Posted: {{ review.dateCreated | date:'mediumDate' }}</p>
+              <p class="review-date">{{ 'MY_PROFILE.REVIEW_POSTED' | translate }}: {{ review.dateCreated | date:'mediumDate' }}</p>
             </div>
-
-            <!-- Actions -->
             <div class="review-actions">
               <button class="btn btn-delete" (click)="deleteReview(review.id)">
-                <i class="fas fa-trash"></i> Delete
+                <i class="fas fa-trash"></i> {{ 'MY_PROFILE.DELETE' | translate }}
               </button>
             </div>
           </div>
@@ -256,36 +214,31 @@
   </div>
 </div>
 
-<!-- Modal (separate from main content) -->
 <ng-container *ngIf="isModalOpen">
   <div class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
-        <h2>Reservation Details</h2>
+        <h2>{{ 'MY_PROFILE.RESERVATION_INFO' | translate }}</h2>
         <button class="close-button" (click)="closeModal()">×</button>
       </div>
-
       <div class="modal-body" *ngIf="selectedBooking && apartmentDetails">
-        <!-- Reservation Info -->
         <div class="details-section">
-          <h3>Reservation Information</h3>
+          <h3>{{ 'MY_PROFILE.RESERVATION_INFO' | translate }}</h3>
           <div class="detail-item">
             <i class="fas fa-bookmark"></i>
             <span>Reservation #{{ selectedBooking.reservationID }}</span>
           </div>
           <div class="detail-item">
             <i class="fas fa-calendar-check"></i>
-            <span>Check-in: {{ selectedBooking.startDate | date:'fullDate' }}</span>
+            <span>{{ 'MY_PROFILE.CHECK_IN' | translate }}: {{ selectedBooking.startDate | date:'fullDate' }}</span>
           </div>
           <div class="detail-item">
             <i class="fas fa-calendar-times"></i>
-            <span>Check-out: {{ selectedBooking.endDate | date:'fullDate' }}</span>
+            <span>{{ 'MY_PROFILE.CHECK_OUT' | translate }}: {{ selectedBooking.endDate | date:'fullDate' }}</span>
           </div>
         </div>
-
-        <!-- Apartment Info -->
         <div class="details-section">
-          <h3>Apartment Details</h3>
+          <h3>{{ 'MY_PROFILE.APARTMENT_DETAILS' | translate }}</h3>
           <div class="detail-item">
             <i class="fas fa-building"></i>
             <span>{{ apartmentDetails.name }}</span>
@@ -300,28 +253,26 @@
           </div>
           <div class="detail-item">
             <i class="fas fa-user"></i>
-            <span>Host: {{ apartmentDetails.hostName }}</span>
+            <span>{{ 'MY_PROFILE.HOST' | translate }}: {{ apartmentDetails.hostName }}</span>
           </div>
         </div>
-
-        <!-- Price Info -->
         <div class="details-section">
-          <h3>Price Details</h3>
+          <h3>{{ 'MY_PROFILE.PRICE_PER_NIGHT' | translate }}</h3>
           <div class="detail-item">
             <i class="fas fa-euro-sign"></i>
-            <span>Price per night: €{{ apartmentDetails.pricePerNight }}</span>
+            <span>{{ 'MY_PROFILE.PRICE_PER_NIGHT' | translate }}: €{{ apartmentDetails.pricePerNight }}</span>
           </div>
           <div class="detail-item total-price">
             <i class="fas fa-money-bill-wave"></i>
-            <span>Total Price: €{{ calculateTotalPrice() }}</span>
+            <span>{{ 'MY_PROFILE.TOTAL_AMOUNT' | translate }}: €{{ calculateTotalPrice() }}</span>
           </div>
         </div>
       </div>
-
       <div class="modal-footer">
-        <button class="btn btn-secondary" (click)="closeModal()">Close</button>
+        <button class="btn btn-secondary" (click)="closeModal()">{{ 'MY_PROFILE.RESET' | translate }}</button>
       </div>
     </div>
   </div>
 </ng-container>
 
+<app-footer></app-footer>

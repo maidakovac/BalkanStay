@@ -20,5 +20,39 @@
     "HOME": "Home",
     "ABOUT": "About",
     "CONTACT": "Contact us"
+  },
+
+  "MY_PROFILE": {
+    "TITLE": "My Profile",
+    "EDIT_PROFILE": "Edit Profile",
+    "MY_TRAVELS": "My Travels",
+    "MY_BOOKINGS": "My Bookings",
+    "PAYMENTS": "Payments",
+    "MY_REVIEWS": "My Reviews",
+    "SAVE_CHANGES": "Save Changes",
+    "RESET": "Reset",
+    "NO_TRAVELS": "You don't have any travels yet.",
+    "NO_BOOKINGS": "You don't have any bookings yet.",
+    "NO_REVIEWS": "You haven't written any reviews yet.",
+    "VIEW_DETAILS": "View Details",
+    "CANCEL_BOOKING": "Cancel Booking",
+    "ACTIVE": "Active",
+    "CANCELLED": "Cancelled",
+    "TOTAL_SPENT": "Total Spent",
+    "UPCOMING_PAYMENTS": "Upcoming Payments",
+    "PRICE_PER_NIGHT": "Price per night",
+    "NIGHTS": "Number of nights",
+    "TOTAL_AMOUNT": "Total Amount",
+    "RESERVATION_INFO": "Reservation Information",
+    "CHECK_IN": "Check-in",
+    "CHECK_OUT": "Check-out",
+    "APARTMENT_DETAILS": "Apartment Details",
+    "HOST": "Host",
+    "LOCATION": "Location",
+    "REVIEW_POSTED": "Posted",
+    "DELETE": "Delete",
+    "PHONE": "Phone"
+
   }
+
 }

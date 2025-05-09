@@ -20,5 +20,39 @@
     "HOME": "Početna",
     "ABOUT": "O nama",
     "CONTACT": "Kontakt"
+  },
+
+
+  "MY_PROFILE": {
+    "TITLE": "Moj profil",
+    "EDIT_PROFILE": "Uredi profil",
+    "MY_TRAVELS": "Moja putovanja",
+    "MY_BOOKINGS": "Moje rezervacije",
+    "PAYMENTS": "Plaćanja",
+    "MY_REVIEWS": "Moje recenzije",
+    "SAVE_CHANGES": "Sačuvaj izmjene",
+    "RESET": "Poništi",
+    "NO_TRAVELS": "Još nemate putovanja.",
+    "NO_BOOKINGS": "Još nemate rezervacija.",
+    "NO_REVIEWS": "Još niste napisali recenzije.",
+    "VIEW_DETAILS": "Prikaži detalje",
+    "CANCEL_BOOKING": "Otkaži rezervaciju",
+    "ACTIVE": "Aktivna",
+    "CANCELLED": "Otkazana",
+    "TOTAL_SPENT": "Ukupno potrošeno",
+    "UPCOMING_PAYMENTS": "Nadolazeća plaćanja",
+    "PRICE_PER_NIGHT": "Cijena po noćenju",
+    "NIGHTS": "Broj noćenja",
+    "TOTAL_AMOUNT": "Ukupan iznos",
+    "RESERVATION_INFO": "Informacije o rezervaciji",
+    "CHECK_IN": "Dolazak",
+    "CHECK_OUT": "Odlazak",
+    "APARTMENT_DETAILS": "Detalji apartmana",
+    "HOST": "Domaćin",
+    "LOCATION": "Lokacija",
+    "REVIEW_POSTED": "Objavljeno",
+    "DELETE": "Obriši",
+    "PHONE": "Broj telefona"
   }
+
 }
