@@ -60,7 +60,6 @@ if (app.Environment.IsDevelopment())
 app.UseSwagger();
 app.UseSwaggerUI();
 
-app.UseCors("AllowAngular"); 
 
 app.UseStaticFiles();
 app.UseRouting();
