@@ -13,7 +13,9 @@ export class AppComponent {
   constructor(private translate: TranslateService) {
     // Postavljanje defaultnog jezika
     this.translate.setDefaultLang('en');
-    this.translate.use('en');
+    // Load saved language from localStorage or use default
+    const savedLang = localStorage.getItem('lang') || 'en';
+    this.translate.use(savedLang);
   }
 
   // Funkcija za promjenu jezika

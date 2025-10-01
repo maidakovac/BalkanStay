@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { NgForm } from '@angular/forms';
 import { ContactService } from './contact-service';
 import { CountryGetAllEndpointService } from '../../../endpoints/country-endpoints/country-get-all-endpoint.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-contact-us',
@@ -26,7 +27,8 @@ export class ContactUsComponent implements OnInit {
   constructor(
     private http: HttpClient, 
     private contactService: ContactService,
-    private countryService: CountryGetAllEndpointService
+    private countryService: CountryGetAllEndpointService,
+    private translate: TranslateService
   ) {}
 
   messages: any[] = [];
@@ -95,7 +97,7 @@ export class ContactUsComponent implements OnInit {
       this.contactService.sendMessage(formData).subscribe({
         next: (response) => {
           console.log("Message sent successfully!", response);
-          this.messageStatus = "Your message has been sent successfully! ✅";
+          this.messageStatus = this.translate.instant('CONTACT.MESSAGE_SUCCESS');
           this.messageError = "";
           form.reset();
           this.submitted = false;
@@ -103,7 +105,7 @@ export class ContactUsComponent implements OnInit {
         },
         error: (err) => {
           console.error("Error sending message:", err);
-          this.messageError = "Error sending message. Please try again. ❌";
+          this.messageError = this.translate.instant('CONTACT.MESSAGE_ERROR');
           this.messageStatus = "";
         },
         complete: () => {

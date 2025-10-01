@@ -1,11 +1,11 @@
 <div class="header">
-  <h1>CONTACT US</h1>
-  <p>Let's get in touch!</p>
+  <h1>{{ 'CONTACT.TITLE' | translate }}</h1>
+  <p>{{ 'CONTACT.SUBTITLE' | translate }}</p>
 </div>
 
 <div class="container">
   <div style="text-align:center">
-    <p>Feel free to reach out if you need help with your reservations, account, and more.</p>
+    <p>{{ 'CONTACT.DESCRIPTION' | translate }}</p>
   </div>
   <div class="row">
     <div class="column">
@@ -14,26 +14,26 @@
     <div class="column">
 
       <form #contactForm="ngForm" (ngSubmit)="onSubmit(contactForm)" novalidate>
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" placeholder="Your name.." required ngModel #name="ngModel">
-        <small *ngIf="submitted && name.invalid" style="color: red;">Name is required.</small><br>
+        <label for="name">{{ 'CONTACT.NAME' | translate }}</label>
+        <input type="text" id="name" name="name" [placeholder]="'CONTACT.NAME_PLACEHOLDER' | translate" required ngModel #name="ngModel">
+        <small *ngIf="submitted && name.invalid" style="color: red;">{{ 'CONTACT.NAME_REQUIRED' | translate }}</small><br>
 
-        <label for="mail">E-mail</label>
-        <input type="email" id="mail" name="mail" placeholder="Your e-mail.." required ngModel
+        <label for="mail">{{ 'CONTACT.EMAIL' | translate }}</label>
+        <input type="email" id="mail" name="mail" [placeholder]="'CONTACT.EMAIL_PLACEHOLDER' | translate" required ngModel
                pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" #email="ngModel">
-        <small *ngIf="submitted && email.invalid" style="color: red;">Please enter a valid email address.</small>
+        <small *ngIf="submitted && email.invalid" style="color: red;">{{ 'CONTACT.EMAIL_INVALID' | translate }}</small>
 
         <!-- Country Dropdown -->
         <div class="dropdown-wrapper">
-          <label for="country">Country</label>
-          <input type="text" id="country" name="country" placeholder="Select your country" required
+          <label for="country">{{ 'CONTACT.COUNTRY' | translate }}</label>
+          <input type="text" id="country" name="country" [placeholder]="'CONTACT.COUNTRY_PLACEHOLDER' | translate" required
                  [(ngModel)]="countryInput"
                  #country="ngModel"
                  (input)="filterCountries()"
                  (focus)="showDropdown = true"
                  (blur)="onBlur()">
 
-          <small *ngIf="submitted && !isValidCountry" style="color: red;">Please select a valid country.</small>
+          <small *ngIf="submitted && !isValidCountry" style="color: red;">{{ 'CONTACT.COUNTRY_INVALID' | translate }}</small>
 
 
           <div class="dropdown-panel" *ngIf="showDropdown && filteredCountries.length > 0">
@@ -45,11 +45,11 @@
           </div>
         </div>
 
-        <label for="subject">Subject</label>
-        <textarea id="subject" name="subject" placeholder="Write something.." required ngModel #subject="ngModel"></textarea>
-        <small *ngIf="submitted && subject.invalid" style="color: red;">Subject is required.</small><br>
+        <label for="subject">{{ 'CONTACT.SUBJECT' | translate }}</label>
+        <textarea id="subject" name="subject" [placeholder]="'CONTACT.SUBJECT_PLACEHOLDER' | translate" required ngModel #subject="ngModel"></textarea>
+        <small *ngIf="submitted && subject.invalid" style="color: red;">{{ 'CONTACT.SUBJECT_REQUIRED' | translate }}</small><br>
 
-        <input type="submit" value="SEND">
+        <input type="submit" [value]="'CONTACT.SEND' | translate">
 
         <p *ngIf="messageStatus" style="color: green; margin-top: 10px;">{{ messageStatus }}</p>
 
@@ -77,12 +77,12 @@
 
 <!-- Alternativni tekst za mapu -->
 <div class="map-section" *ngIf="!isGoogleMapsLoaded" style="padding: 20px; background-color: #f5f5f5; text-align: center;">
-  <h3>Our Location</h3>
+  <h3>{{ 'CONTACT.OUR_LOCATION' | translate }}</h3>
   <p><strong>BalkanStay</strong></p>
   <p>Derviša Numića 18A</p>
   <p>Sarajevo, Bosnia and Herzegovina</p>
   <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
-    <em>To view the interactive map, configure Google Maps API key in index.html</em>
+    <em>{{ 'CONTACT.MAP_INFO' | translate }}</em>
   </p>
 </div>
 

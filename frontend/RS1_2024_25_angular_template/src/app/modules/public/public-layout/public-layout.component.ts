@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import {MyAuthInfo} from '../../../services/auth-services/dto/my-auth-info';
 import {MyAuthService} from '../../../services/auth-services/my-auth.service';
 import {Router} from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 
 
 @Component({
@@ -13,8 +14,12 @@ import {Router} from '@angular/router';
 export class PublicLayoutComponent implements OnInit {
   authInfo: MyAuthInfo | null = null;
   dropdownOpen: boolean = false;
+  currentLang: string = localStorage.getItem('lang') || 'en';
 
-  constructor(private authService: MyAuthService, private router: Router) {}
+  constructor(private authService: MyAuthService, private router: Router, private translate: TranslateService) {
+    // Set the language from localStorage or default to 'en'
+    this.translate.use(this.currentLang);
+  }
 
   ngOnInit() {
     this.loadAuthInfo();
@@ -54,5 +59,11 @@ export class PublicLayoutComponent implements OnInit {
     this.authService.setLoggedInUser(null);
     localStorage.removeItem('my-auth-token');
     this.router.navigate(['/auth/login']);
+  }
+
+  changeLanguage(lang: string): void {
+    this.translate.use(lang);
+    this.currentLang = lang;
+    localStorage.setItem('lang', lang);
   }
 }

@@ -19,7 +19,12 @@
   "NAV": {
     "HOME": "Home",
     "ABOUT": "About",
-    "CONTACT": "Contact us"
+    "CONTACT": "Contact us",
+    "LOGIN": "Login",
+    "REGISTER": "Register",
+    "MY_PROFILE": "My Profile",
+    "LOGOUT": "Logout",
+    "HI": "Hi"
   },
 
   "MY_PROFILE": {
@@ -52,7 +57,60 @@
     "REVIEW_POSTED": "Posted",
     "DELETE": "Delete",
     "PHONE": "Phone"
+  },
 
+  "CONTACT": {
+    "TITLE": "CONTACT US",
+    "SUBTITLE": "Let's get in touch!",
+    "DESCRIPTION": "Feel free to reach out if you need help with your reservations, account, and more.",
+    "NAME": "Name",
+    "NAME_PLACEHOLDER": "Your name..",
+    "NAME_REQUIRED": "Name is required.",
+    "EMAIL": "E-mail",
+    "EMAIL_PLACEHOLDER": "Your e-mail..",
+    "EMAIL_INVALID": "Please enter a valid email address.",
+    "COUNTRY": "Country",
+    "COUNTRY_PLACEHOLDER": "Select your country",
+    "COUNTRY_INVALID": "Please select a valid country.",
+    "SUBJECT": "Subject",
+    "SUBJECT_PLACEHOLDER": "Write something..",
+    "SUBJECT_REQUIRED": "Subject is required.",
+    "SEND": "SEND",
+    "MESSAGE_SUCCESS": "Your message has been sent successfully! ✅",
+    "MESSAGE_ERROR": "Error sending message. Please try again. ❌",
+    "OUR_LOCATION": "Our Location",
+    "MAP_INFO": "To view the interactive map, configure Google Maps API key in index.html"
+  },
+
+  "ABOUT": {
+    "TITLE": "ABOUT US",
+    "SUBTITLE": "Welcome to BalkanStay,",
+    "SUBTITLE_2": "Your gateway to an unforgettable experience in the heart of the Balkans!",
+    "OUR_STORY_TITLE": "OUR STORY",
+    "OUR_STORY_P1": "Founded by two passionate students from Bosnia and Herzegovina, BalkanStay was born out of a shared vision – to enhance and promote tourism across the Balkans.",
+    "OUR_STORY_P2": "Our platform connects travelers from around the world with unique accommodations, offering an authentic and seamless way to explore this breathtaking region.",
+    "OUR_STORY_P3": "Whether you're dreaming of a cozy mountain retreat, a seaside escape, or a charming city apartment, BalkanStay makes it easy to find and book the perfect stay.",
+    "OUR_MISSION_TITLE": "OUR MISSION",
+    "OUR_MISSION_P1": "We aim to support local communities, create sustainable tourism, and preserve the rich cultural heritage that the Balkans have to offer.",
+    "OUR_MISSION_P2": "We are committed to providing:",
+    "OUR_MISSION_P3": "Affordable and authentic stays that reflect the local culture.",
+    "OUR_MISSION_P4": "Easy booking experiences with secure payment options.",
+    "OUR_MISSION_P5": "Support for small businesses by promoting local hosts and their properties.",
+    "OUR_MISSION_P6": "Our ultimate goal is to bring people closer to the heart of the Balkans, enriching their travels and supporting the region's growth as a tourism hub.",
+    "WHY_US_TITLE": "WHY US",
+    "WHY_US_P1": "Authentic Experiences: Stay in carefully curated homes that reflect the true spirit of the Balkans.",
+    "WHY_US_P2": "Easy Booking: User-friendly platform that lets you book your next Balkan adventure with ease.",
+    "WHY_US_P3": "Local Support: Your booking helps local businesses and hosts grow."
+  },
+
+  "APARTMENT_DETAILS": {
+    "PER_NIGHT": "per night",
+    "AMENITIES": "AMENITIES",
+    "TOILETRIES": "TOILETRIES",
+    "RULES": "RULES",
+    "REVIEWS": "REVIEWS",
+    "LEAVE_REVIEW": "Leave a Review",
+    "NO_REVIEWS": "No reviews available for this apartment."
   }
 
 }

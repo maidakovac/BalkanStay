@@ -16,37 +16,45 @@
 
     <div class="menu">
       <ul>
-        <li routerLink="/public/home" routerLinkActive="active">Home</li>
-        <li routerLink="/public/about" routerLinkActive="active">About</li>
-        <li routerLink="/public/contact-us" routerLinkActive="active">Contact us</li>
+        <li routerLink="/public/home" routerLinkActive="active">{{ 'NAV.HOME' | translate }}</li>
+        <li routerLink="/public/about" routerLinkActive="active">{{ 'NAV.ABOUT' | translate }}</li>
+        <li routerLink="/public/contact-us" routerLinkActive="active">{{ 'NAV.CONTACT' | translate }}</li>
       </ul>
     </div>
 
+  <div class="language-switcher">
+    <button
+      [ngClass]="{ 'active': currentLang === 'en' }"
+      (click)="changeLanguage('en')">EN</button>
+    <button
+      [ngClass]="{ 'active': currentLang === 'bhs' }"
+      (click)="changeLanguage('bhs')">BHS</button>
+  </div>
 
   <div class="users">
     <!-- Show login/register if the user is NOT logged in -->
     <div *ngIf="!isLoggedIn()" class="user-buttons">
       <div class="user-profile" routerLink="/auth/login">
-        <span>Login</span>
+        <span>{{ 'NAV.LOGIN' | translate }}</span>
       </div>
 
       <div class="user-profile" routerLink="/auth/register">
-        <span>Register</span>
+        <span>{{ 'NAV.REGISTER' | translate }}</span>
       </div>
     </div>
 
     <div *ngIf="isLoggedIn()" class="dropdown">
       <div class="user-profile dropdown-button" (click)="toggleDropdown()">
-        <span>Hi, {{ authInfo?.firstName }}</span>
+        <span>{{ 'NAV.HI' | translate }}, {{ authInfo?.firstName }}</span>
       </div>
 
       <!-- Dropdown Menu -->
       <div class="dropdown-menu" *ngIf="dropdownOpen">
         <button routerLink="/auth/my-profile">
-          <mat-icon>person</mat-icon> My Profile
+          <mat-icon>person</mat-icon> {{ 'NAV.MY_PROFILE' | translate }}
         </button>
         <button (click)="logout()">
-          <mat-icon>logout</mat-icon> Logout
+          <mat-icon>logout</mat-icon> {{ 'NAV.LOGOUT' | translate }}
         </button>
       </div>
     </div>

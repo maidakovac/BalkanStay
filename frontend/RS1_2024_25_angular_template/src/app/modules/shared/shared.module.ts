@@ -64,7 +64,8 @@ import { TranslateModule } from '@ngx-translate/core';
     ReactiveFormsModule,
     MyPageProgressbarComponent,
     FooterComponent,
-    HeaderComponent
+    HeaderComponent,
+    TranslateModule
 
   ]
 })

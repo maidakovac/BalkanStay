@@ -19,7 +19,12 @@
   "NAV": {
     "HOME": "Početna",
     "ABOUT": "O nama",
-    "CONTACT": "Kontakt"
+    "CONTACT": "Kontakt",
+    "LOGIN": "Prijava",
+    "REGISTER": "Registracija",
+    "MY_PROFILE": "Moj profil",
+    "LOGOUT": "Odjava",
+    "HI": "Zdravo"
   },
 
 
@@ -53,6 +58,60 @@
     "REVIEW_POSTED": "Objavljeno",
     "DELETE": "Obriši",
     "PHONE": "Broj telefona"
+  },
+
+  "CONTACT": {
+    "TITLE": "KONTAKTIRAJTE NAS",
+    "SUBTITLE": "Javite nam se!",
+    "DESCRIPTION": "Slobodno nas kontaktirajte ako vam treba pomoć oko rezervacija, naloga i još mnogo toga.",
+    "NAME": "Ime",
+    "NAME_PLACEHOLDER": "Vaše ime..",
+    "NAME_REQUIRED": "Ime je obavezno.",
+    "EMAIL": "E-mail",
+    "EMAIL_PLACEHOLDER": "Vaš e-mail..",
+    "EMAIL_INVALID": "Unesite ispravnu e-mail adresu.",
+    "COUNTRY": "Država",
+    "COUNTRY_PLACEHOLDER": "Odaberite državu",
+    "COUNTRY_INVALID": "Odaberite ispravnu državu.",
+    "SUBJECT": "Predmet",
+    "SUBJECT_PLACEHOLDER": "Napišite nešto..",
+    "SUBJECT_REQUIRED": "Predmet je obavezan.",
+    "SEND": "POŠALJI",
+    "MESSAGE_SUCCESS": "Vaša poruka je uspješno poslata! ✅",
+    "MESSAGE_ERROR": "Greška pri slanju poruke. Molimo pokušajte ponovo. ❌",
+    "OUR_LOCATION": "Naša lokacija",
+    "MAP_INFO": "Za pregled interaktivne mape, konfigurišite Google Maps API ključ u index.html"
+  },
+
+  "ABOUT": {
+    "TITLE": "O NAMA",
+    "SUBTITLE": "Dobrodošli u BalkanStay,",
+    "SUBTITLE_2": "Vaša kapija ka nezaboravnom iskustvu u srcu Balkana!",
+    "OUR_STORY_TITLE": "NAŠA PRIČA",
+    "OUR_STORY_P1": "Osnovan od strane dva strastvena studenta iz Bosne i Hercegovine, BalkanStay je nastao iz zajedničke vizije – unaprijediti i promovirati turizam širom Balkana.",
+    "OUR_STORY_P2": "Naša platforma povezuje putopisce iz cijelog svijeta sa jedinstvenim smještajima, nudeći autentičan i jednostavan način za istraživanje ovog predivnog regiona.",
+    "OUR_STORY_P3": "Bilo da sanjate o ugodnom planinskom skrovištu, bijegu na moru ili šarmantnom gradskom apartmanu, BalkanStay olakšava pronalaženje i rezervaciju savršenog boravka.",
+    "OUR_MISSION_TITLE": "NAŠA MISIJA",
+    "OUR_MISSION_P1": "Naš cilj je podržati lokalne zajednice, stvoriti održivi turizam i očuvati bogato kulturno naslijeđe koje Balkan ima da ponudi.",
+    "OUR_MISSION_P2": "Posvećeni smo pružanju:",
+    "OUR_MISSION_P3": "Pristupačnih i autentičnih boravaka koji odražavaju lokalnu kulturu.",
+    "OUR_MISSION_P4": "Lakih iskustava rezervacije sa sigurnim opcijama plaćanja.",
+    "OUR_MISSION_P5": "Podrške malim preduzećima promovišući lokalne domaćine i njihove nekretnine.",
+    "OUR_MISSION_P6": "Naš krajnji cilj je približiti ljude srcu Balkana, obogatiti njihova putovanja i podržati rast regiona kao turističkog centra.",
+    "WHY_US_TITLE": "ZAŠTO MI",
+    "WHY_US_P1": "Autentična iskustva: Boravite u pažljivo odabranim domovima koji odražavaju pravi duh Balkana.",
+    "WHY_US_P2": "Jednostavna rezervacija: Korisnički prijateljska platforma koja vam omogućava da lako rezervišete svoju sljedeću balkansku avanturu.",
+    "WHY_US_P3": "Lokalna podrška: Vaša rezervacija pomaže lokalnim preduzećima i domaćinima da rastu."
+  },
+
+  "APARTMENT_DETAILS": {
+    "PER_NIGHT": "po noćenju",
+    "AMENITIES": "SADRŽAJI",
+    "TOILETRIES": "TOALETNI PRIBOR",
+    "RULES": "PRAVILA",
+    "REVIEWS": "RECENZIJE",
+    "LEAVE_REVIEW": "Ostavite recenziju",
+    "NO_REVIEWS": "Nema dostupnih recenzija za ovaj apartman."
   }
 
 }
