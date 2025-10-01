@@ -59,5 +59,32 @@
     </div>
   </div>
 </div>
+
+<div class="map-section" *ngIf="isGoogleMapsLoaded">
+  <google-map
+    class="map-embed"
+    [height]="'400px'"
+    [width]="'100%'"
+    [zoom]="15"
+    [center]="mapCenter">
+    <map-marker
+      [position]="mapCenter"
+      [label]="'BalkanStay'"
+      [title]="'BalkanStay Sarajevo'">
+    </map-marker>
+  </google-map>
+</div>
+
+<!-- Alternativni tekst za mapu -->
+<div class="map-section" *ngIf="!isGoogleMapsLoaded" style="padding: 20px; background-color: #f5f5f5; text-align: center;">
+  <h3>Our Location</h3>
+  <p><strong>BalkanStay</strong></p>
+  <p>Derviša Numića 18A</p>
+  <p>Sarajevo, Bosnia and Herzegovina</p>
+  <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+    <em>To view the interactive map, configure Google Maps API key in index.html</em>
+  </p>
+</div>
+
 <app-footer></app-footer>
 <script src="contact-us.component.ts"></script>

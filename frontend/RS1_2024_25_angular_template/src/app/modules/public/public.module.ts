@@ -27,6 +27,7 @@ import {ReservationBoxComponent} from '../reservation-box/reservation-box.compon
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import { GoogleMapsModule } from '@angular/google-maps';
 import {ReviewComponent} from '../../review/review.component';
 
 @NgModule({
@@ -60,7 +61,8 @@ import {ReviewComponent} from '../../review/review.component';
     BsDatepickerModule.forRoot(),
     ReactiveFormsModule,
     ReservationBoxComponent,
-    ReviewComponent
+    ReviewComponent,
+    GoogleMapsModule
   ],
   exports: [
     AboutComponent,

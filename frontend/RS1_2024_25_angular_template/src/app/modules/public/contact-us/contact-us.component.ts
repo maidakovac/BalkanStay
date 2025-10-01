@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { NgForm } from '@angular/forms';
 import { ContactService } from './contact-service';
+import { CountryGetAllEndpointService } from '../../../endpoints/country-endpoints/country-get-all-endpoint.service';
 
 @Component({
   selector: 'app-contact-us',
@@ -19,17 +20,34 @@ export class ContactUsComponent implements OnInit {
   isLoading = false; // prikaz loadera prilikom slanja
   messageStatus: string = ''; // obavijest o slanju poruke
   messageError: string = '';  // greska slanja
+  mapCenter: google.maps.LatLngLiteral = { lat: 43.8536, lng: 18.3865 }; // Derviša Numića 18A, Sarajevo approx
+  isGoogleMapsLoaded = false; // provjera da li je Google Maps API ucitan
 
-  constructor(private http: HttpClient, private contactService: ContactService) {}
+  constructor(
+    private http: HttpClient, 
+    private contactService: ContactService,
+    private countryService: CountryGetAllEndpointService
+  ) {}
 
   messages: any[] = [];
 
 
   ngOnInit() {
-    // preuzimanje drzava sa REST API-ja
-    this.http.get<any[]>('https://restcountries.com/v3.1/all').subscribe(data => {
-      this.countries = data.map(country => country.name.common).sort();
-      this.filteredCountries = this.countries; // Inicijalno prikaži sve države
+    // Provjeri da li je Google Maps API ucitan
+    this.isGoogleMapsLoaded = typeof google !== 'undefined' && typeof google.maps !== 'undefined';
+    
+    // preuzimanje drzava sa backend API-ja umjesto eksternog REST Countries API-ja
+    this.countryService.handleAsync().subscribe({
+      next: (data) => {
+        this.countries = data.map(country => country.name).sort();
+        this.filteredCountries = this.countries; // Inicijalno prikaži sve države
+      },
+      error: (err) => {
+        console.error('Error loading countries from backend:', err);
+        // Fallback na hardcodirane balkanske zemlje ako backend ne radi
+        this.countries = ['Albania', 'Bosnia and Herzegovina', 'Bulgaria', 'Croatia', 'Greece', 'Kosovo', 'Montenegro', 'North Macedonia', 'Romania', 'Serbia', 'Slovenia', 'Turkey'].sort();
+        this.filteredCountries = this.countries;
+      }
     });
 
   }
