@@ -4,6 +4,7 @@ using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Helper;
 using RS1_2024_25.API.Helper.Auth;
 using RS1_2024_25.API.Services;
+using StackExchange.Redis;
 
 var config = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json", false)
@@ -25,6 +26,18 @@ builder.Services.AddScoped<MyAuthService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddTransient<MyTokenGenerator>();
 builder.Services.AddTransient<PasswordHasherService>();
+
+// Configure Redis
+var redisConnectionString = config["Redis:ConnectionString"] ?? "localhost:6379";
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+{
+    var configuration = ConfigurationOptions.Parse(redisConnectionString, true);
+    configuration.AbortOnConnectFail = false; // Allow app to start even if Redis is not available
+    return ConnectionMultiplexer.Connect(configuration);
+});
+
+// Register Cache Service
+builder.Services.AddScoped<ICacheService, CacheService>();
 
 
 
