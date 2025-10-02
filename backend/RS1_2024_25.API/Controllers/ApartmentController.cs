@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DataTransferObjects;
-using RS1_2024_25.API.Services;
 using RS1_2024_25.API.ViewModel;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -16,17 +15,12 @@ namespace RS1_2024_25.API.Controllers
     {
 
         private readonly ApplicationDbContext _DbContext;
-        private readonly ICacheService _cacheService;
-        private const string APARTMENT_LIST_CACHE_KEY = "apartments_list";
-        private const string APARTMENT_DETAIL_CACHE_KEY = "apartment_detail_";
-        private readonly TimeSpan _cacheExpiration = TimeSpan.FromMinutes(30);
 
 
-        public ApartmentController(ApplicationDbContext _DbContext, ICacheService cacheService)
+        public ApartmentController(ApplicationDbContext _DbContext)
         {
 
             this._DbContext = _DbContext;
-            this._cacheService = cacheService;
         }
 
         //[HttpGet]
@@ -51,19 +45,8 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpGet]
-        public async Task<ActionResult<List<ApartmentDTO>>> Get()
+        public ActionResult<List<ApartmentDTO>> Get()
         {
-            // Try to get data from cache
-            var cachedData = await _cacheService.GetDataAsync<List<ApartmentDTO>>(APARTMENT_LIST_CACHE_KEY);
-            
-            if (cachedData != null && cachedData.Any())
-            {
-                Console.WriteLine("Apartments data retrieved from cache");
-                return Ok(cachedData);
-            }
-
-            // If not in cache, get from database
-            Console.WriteLine("Apartments data retrieved from database");
             var baseUrl = $"{Request.Scheme}://{Request.Host}"; // Generiše bazni URL, npr. http://localhost:8000
 
             var apartments = _DbContext.Apartments
@@ -107,29 +90,14 @@ namespace RS1_2024_25.API.Controllers
                     .ToList()
             }).ToList();
 
-            // Cache the data
-            await _cacheService.SetDataAsync(APARTMENT_LIST_CACHE_KEY, apartmentDtos, _cacheExpiration);
-
             return Ok(apartmentDtos);
         }
 
 
 
         [HttpGet("{ApartmentId}")]
-        public async Task<ActionResult<ApartmentDTO>> GetById(int ApartmentId)
+        public ActionResult<ApartmentDTO> GetById(int ApartmentId)
         {
-            // Try to get data from cache
-            var cacheKey = $"{APARTMENT_DETAIL_CACHE_KEY}{ApartmentId}";
-            var cachedData = await _cacheService.GetDataAsync<ApartmentDTO>(cacheKey);
-            
-            if (cachedData != null)
-            {
-                Console.WriteLine($"Apartment {ApartmentId} data retrieved from cache");
-                return Ok(cachedData);
-            }
-
-            // If not in cache, get from database
-            Console.WriteLine($"Apartment {ApartmentId} data retrieved from database");
             var apartment = _DbContext.Apartments
                                       .Include(x => x.City)
                                           .ThenInclude(y => y.Country)
@@ -170,9 +138,6 @@ namespace RS1_2024_25.API.Controllers
                     .ToList()
             };
 
-            // Cache the data
-            await _cacheService.SetDataAsync(cacheKey, apartmentDto, _cacheExpiration);
-
             return Ok(apartmentDto);
         }
 
@@ -180,7 +145,7 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpDelete("{ApartmentId}")]
 
-        public async Task<ActionResult> Delete(int ApartmentId)
+        public ActionResult Delete(int ApartmentId)
         {
             var apartment = _DbContext.Apartments.Find(ApartmentId);
 
@@ -192,11 +157,6 @@ namespace RS1_2024_25.API.Controllers
             _DbContext.Apartments.Remove(apartment);
             _DbContext.SaveChanges();
 
-            // Invalidate cache
-            await _cacheService.RemoveDataAsync(APARTMENT_LIST_CACHE_KEY);
-            await _cacheService.RemoveDataAsync($"{APARTMENT_DETAIL_CACHE_KEY}{ApartmentId}");
-            Console.WriteLine($"Cache invalidated after deleting apartment {ApartmentId}");
-
             return Ok();
         }
 
@@ -205,7 +165,7 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpPost] /// INSERT
 
-        public async Task<ActionResult> Insert(ApartmentInsertVM apartment)
+        public ActionResult Insert(ApartmentInsertVM apartment)
         {
             var newApartment = new Apartment()
             {
@@ -220,10 +180,6 @@ namespace RS1_2024_25.API.Controllers
             _DbContext.Apartments.Add(newApartment);
             _DbContext.SaveChanges();
 
-            // Invalidate list cache
-            await _cacheService.RemoveDataAsync(APARTMENT_LIST_CACHE_KEY);
-            Console.WriteLine("Cache invalidated after inserting new apartment");
-
             return Ok(newApartment);
         }
 
@@ -231,7 +187,7 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpPut] ///UPDATE
 
-        public async Task<ActionResult> Update(ApartmentUpdateVM apartment)
+        public ActionResult Update(ApartmentUpdateVM apartment)
         {
             var updatedApartment = _DbContext.Apartments.Find(apartment.ApartmentId);
 
@@ -249,11 +205,6 @@ namespace RS1_2024_25.API.Controllers
 
             _DbContext.Apartments.Update(updatedApartment);
             _DbContext.SaveChanges();
-
-            // Invalidate both list and specific apartment cache
-            await _cacheService.RemoveDataAsync(APARTMENT_LIST_CACHE_KEY);
-            await _cacheService.RemoveDataAsync($"{APARTMENT_DETAIL_CACHE_KEY}{apartment.ApartmentId}");
-            Console.WriteLine($"Cache invalidated after updating apartment {apartment.ApartmentId}");
 
             return Ok();
         }
