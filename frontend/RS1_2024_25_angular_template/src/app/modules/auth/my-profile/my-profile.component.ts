@@ -373,13 +373,6 @@ export class MyProfileComponent implements OnInit {
             this.isLoading = false;
           },
           error: (error) => {
-            if (error.status === 404) {
-              // Gracefully handle missing user by resetting to defaults
-              this.profileForm.reset();
-              this.profileImageUrl = this.apiUrl + '/images/default.jpg';
-              this.isLoading = false;
-              return;
-            }
             console.error('Error loading user data:', error);
             this.errorMessage = 'Failed to load user data. Please try again.';
             this.isLoading = false;
@@ -518,10 +511,6 @@ export class MyProfileComponent implements OnInit {
             }
           },
           error: (error) => {
-            if (error.status === 404) {
-              this.bookings = [];
-              return;
-            }
             console.error('Error loading bookings:', error);
             this.errorMessage = 'Failed to load bookings';
           }
@@ -589,10 +578,6 @@ export class MyProfileComponent implements OnInit {
             }
           },
           error: (error) => {
-            if (error.status === 404) {
-              this.travels = [];
-              return;
-            }
             console.error('Error loading travels:', error);
             this.errorMessage = 'Failed to load travels';
           }
@@ -683,12 +668,6 @@ export class MyProfileComponent implements OnInit {
             });
           },
           error: (error) => {
-            if (error.status === 404) {
-              this.totalSpent = 0;
-              this.upcomingPayments = 0;
-              this.payments = [];
-              return;
-            }
             console.error('Error loading payments:', error);
             this.errorMessage = 'Failed to load payments';
           }

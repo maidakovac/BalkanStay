@@ -12,7 +12,7 @@ using System.Net.NetworkInformation;
 namespace RS1_2024_25.API.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("[controller]/[action]")]
     public class ReservationController : ControllerBase
     {
         private readonly ApplicationDbContext _DbContext;
@@ -25,9 +25,9 @@ namespace RS1_2024_25.API.Controllers
 
 
 
-				[HttpGet("Get")]
+        [HttpGet]
 
-		public ActionResult<List<ReservationDTO>> Get()
+        public ActionResult<List<ReservationDTO>> Get()
         {
             var reservations = _DbContext.Reservations
                                  .Include(r => r.Account) // Učitaj Account povezane sa rezervacijom
@@ -50,19 +50,19 @@ namespace RS1_2024_25.API.Controllers
 
             if (reservations == null || reservations.Count == 0)
             {
-                return Ok(new List<ReservationDTO>());
+                return NotFound("No reservations found.");
             }
 
             return Ok(reservations);
         }
 
-		   [HttpGet("Get/{ReservationID}")]
+        [HttpGet("{ReservationID}")]
 
-		public ActionResult<Reservation> GetById(int ReservationID)
+        public ActionResult<Reservation> GetById(int ReservationID)
         {
             var reservations = _DbContext.Reservations
                                 .Include(x => x.Apartment)
-                                .FirstOrDefault(a => a.ReservationID == ReservationID);
+                                .FirstOrDefault(a => ReservationID == ReservationID);
 
             if (reservations == null)
             {
@@ -73,9 +73,11 @@ namespace RS1_2024_25.API.Controllers
         }
 
 
-		[HttpDelete("Delete/{ReservationID}")]
 
-		public ActionResult Delete(int ReservationID)
+
+        [HttpDelete("{ReservationID}")]
+
+        public ActionResult Delete(int ReservationID)
         {
             var reservation = _DbContext.Reservations.Find(ReservationID);
 
@@ -93,8 +95,8 @@ namespace RS1_2024_25.API.Controllers
 
 
 
-		[HttpPost("Insert")] /// INSERT
-		public ActionResult Insert(ReservationInsertVM x)
+        [HttpPost] /// INSERT
+        public ActionResult Insert(ReservationInsertVM x)
         {
 
             bool isOverlapping = _DbContext.Reservations.Any(r =>
@@ -126,9 +128,9 @@ namespace RS1_2024_25.API.Controllers
 
 
 
-		[HttpPut("Update")] ///UPDATE
+        [HttpPut] ///UPDATE
 
-		public ActionResult Update(ReservationUpdateVM x)
+        public ActionResult Update(ReservationUpdateVM x)
         {
             var updatedReservation = _DbContext.Reservations.Find(x.ReservationID);
 
@@ -150,7 +152,7 @@ namespace RS1_2024_25.API.Controllers
         }
 
 
-		[HttpGet("GetOccupiedDates/{apartmentId}")]
+        [HttpGet("GetOccupiedDates/{apartmentId}")]
         public IActionResult GetOccupiedDates(int apartmentId)
         {
             var occupiedDates = _DbContext.Reservations
@@ -162,8 +164,8 @@ namespace RS1_2024_25.API.Controllers
         }
 
 
-		[HttpPut("Cancel")]
-		public ActionResult Cancel(int ReservationID)
+        [HttpPut]
+        public ActionResult Cancel(int ReservationID)
         {
             var reservation = _DbContext.Reservations.Find(ReservationID);
             if (reservation == null)
