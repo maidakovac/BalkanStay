@@ -330,12 +330,26 @@ export class MyProfileComponent implements OnInit {
           this.isLoading = false;
           return;
         }
+        
+        console.log(' Loading user data with userId:', userId);
+        console.log(' Using token:', token.substring(0, 10) + '...');
+        
+        // Determine correct endpoint based on user role
+        const isOwner = parsedToken.myAuthInfo?.isOwner;
+        const isAdmin = parsedToken.myAuthInfo?.isAdmin;
+        
+        let endpoint = '';
+        if (isAdmin) {
+          endpoint = `${this.apiUrl}/Administrator/Get/${userId}`;
+        } else if (isOwner) {
+          endpoint = `${this.apiUrl}/Owner/GetById/${userId}`;
+        } else {
+          endpoint = `${this.apiUrl}/User/Get/${userId}`;
+        }
+        
+        
 
-        console.log('Loading user data with userId:', userId);
-        console.log('Token:', token);
-
-
-        this.http.get<UserProfile>(`${this.apiUrl}/User/Get/${userId}`, {
+        this.http.get<UserProfile>(endpoint,  {
 
           headers: {
             'my-auth-token': token
