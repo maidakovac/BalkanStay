@@ -4,6 +4,7 @@ import { NgForm } from '@angular/forms';
 import { ContactService } from './contact-service';
 import { CountryGetAllEndpointService } from '../../../endpoints/country-endpoints/country-get-all-endpoint.service';
 import { TranslateService } from '@ngx-translate/core';
+import { GoogleMapsLoaderService } from '../../../services/google-maps-loader.service';
 
 @Component({
   selector: 'app-contact-us',
@@ -28,15 +29,21 @@ export class ContactUsComponent implements OnInit {
     private http: HttpClient, 
     private contactService: ContactService,
     private countryService: CountryGetAllEndpointService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private googleMapsLoader: GoogleMapsLoaderService
   ) {}
 
   messages: any[] = [];
 
 
   ngOnInit() {
-    // Provjeri da li je Google Maps API ucitan
-    this.isGoogleMapsLoaded = typeof google !== 'undefined' && typeof google.maps !== 'undefined';
+    // Load Google Maps API dynamically
+    this.googleMapsLoader.load().then(() => {
+      this.isGoogleMapsLoaded = true;
+    }).catch((error) => {
+      console.error('Error loading Google Maps:', error);
+      this.isGoogleMapsLoaded = false;
+    });
     
     // preuzimanje drzava sa backend API-ja umjesto eksternog REST Countries API-ja
     this.countryService.handleAsync().subscribe({
