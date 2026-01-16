@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, Input, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { ReservationService } from '../../services/reservation/reservation.service';
 import { Reservation } from '../../models/reservation.model';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -9,6 +9,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MyAuthService } from '../../services/auth-services/my-auth.service';
 import {NgClass} from '@angular/common';
 import { CommonModule } from '@angular/common';
+import { PaymentService } from '../../services/payment/payment.service';
+import { loadStripe, Stripe, StripeElements, StripeCardElement } from '@stripe/stripe-js';
+import { firstValueFrom } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { throwError } from 'rxjs';
 
 
 @Component({
@@ -18,6 +23,7 @@ import { CommonModule } from '@angular/common';
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
     MatDatepickerModule,
     MatNativeDateModule,
     MatFormFieldModule,
@@ -26,8 +32,11 @@ import { CommonModule } from '@angular/common';
   ],
   styleUrls: ['./reservation-box.component.css']
 })
-export class ReservationBoxComponent implements OnInit {
+export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() apartmentId!: number;
+  @Input() pricePerNight: number = 0;
+  @ViewChild('cardElement') cardElementRef!: ElementRef;
+  
   reservationForm: FormGroup;
   occupiedDates: Date[] = [];
   minDate: Date = new Date();
@@ -38,12 +47,24 @@ export class ReservationBoxComponent implements OnInit {
   confirmMode: boolean = false;
   pendingStartDate: Date | null = null;
   pendingEndDate: Date | null = null;
+  
+  // Stripe
+  stripe: Stripe | null = null;
+  elements: StripeElements | null = null;
+  cardElement: StripeCardElement | null = null;
+  paymentIntentClientSecret: string | null = null;
+  paymentIntentId: string | null = null;
+  publishableKey: string | null = null;
+  showPaymentForm: boolean = false;
+  isProcessingPayment: boolean = false;
+  paymentError: string | null = null;
 
 
   constructor(
     private fb: FormBuilder,
     private reservationService: ReservationService,
-    private authService: MyAuthService
+    private authService: MyAuthService,
+    private paymentService: PaymentService
   ) {
     this.reservationForm = this.fb.group({
       startDate: ['', Validators.required],
@@ -54,6 +75,129 @@ export class ReservationBoxComponent implements OnInit {
   ngOnInit() {
     if (this.apartmentId) {
       this.loadOccupiedDates();
+    }
+  }
+
+  async ngAfterViewInit() {
+    
+  }
+
+  ngOnDestroy() {
+    if (this.cardElement) {
+      this.cardElement.destroy();
+    }
+  }
+
+  calculateNights(): number {
+    if (!this.pendingStartDate || !this.pendingEndDate) {
+      return 0;
+    }
+    const start = new Date(this.pendingStartDate);
+    const end = new Date(this.pendingEndDate);
+    return Math.ceil((end.getTime() - start.getTime()) / (1000 * 3600 * 24));
+  }
+
+  calculateTotalPrice(): number {
+    if (!this.pendingStartDate || !this.pendingEndDate || this.pricePerNight <= 0) {
+      return 0;
+    }
+    const nights = this.calculateNights();
+    return nights * this.pricePerNight;
+  }
+
+  async initializeStripe() {
+    if (this.stripe) {
+      return;
+    }
+
+    try {
+      
+      const totalAmount = this.calculateTotalPrice();
+      if (totalAmount <= 0) {
+        this.paymentError = 'Invalid reservation amount.';
+        return;
+      }
+
+      console.log('Creating payment intent with:', { amount: totalAmount, apartmentId: this.apartmentId });
+
+      const response = await firstValueFrom(
+        this.paymentService.createPaymentIntent(totalAmount, this.apartmentId).pipe(
+          catchError(error => {
+            console.error('Payment intent creation error:', error);
+            const errorMessage = error.error?.error || error.message || 'Failed to create payment intent';
+            return throwError(() => ({ ...error, message: errorMessage }));
+          })
+        )
+      );
+      
+      if (!response) {
+        this.paymentError = 'Failed to initialize payment.';
+        return;
+      }
+
+      this.paymentIntentClientSecret = response.clientSecret;
+      this.paymentIntentId = response.paymentIntentId;
+      this.publishableKey = response.publishableKey;
+
+      if (!this.publishableKey) {
+        this.paymentError = 'Publishable key not available.';
+        return;
+      }
+
+      
+      this.stripe = await loadStripe(this.publishableKey);
+      
+      if (!this.stripe || !this.paymentIntentClientSecret) {
+        this.paymentError = 'Failed to load Stripe.';
+        return;
+      }
+
+      
+      this.elements = this.stripe.elements({
+        clientSecret: this.paymentIntentClientSecret,
+      });
+
+      
+      this.cardElement = this.elements.create('card', {
+        style: {
+          base: {
+            fontSize: '16px',
+            color: '#32325d',
+            '::placeholder': {
+              color: '#aab7c4',
+            },
+          },
+          invalid: {
+            color: '#fa755a',
+          },
+        },
+      });
+
+      
+      if (this.cardElementRef?.nativeElement) {
+        this.cardElement.mount(this.cardElementRef.nativeElement);
+      }
+
+      
+      this.cardElement.on('change', (event) => {
+        if (event.error) {
+          this.paymentError = event.error.message;
+        } else {
+          this.paymentError = null;
+        }
+      });
+    } catch (error: any) {
+      console.error('Error initializing Stripe:', error);
+      
+      
+      let errorMessage = 'Failed to initialize payment.';
+      if (error.error) {
+        errorMessage = error.error.error || error.error.message || errorMessage;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      this.paymentError = errorMessage;
     }
   }
 
@@ -142,21 +286,92 @@ export class ReservationBoxComponent implements OnInit {
   }
   cancelConfirmation() {
     this.confirmMode = false;
+    this.showPaymentForm = false;
     this.pendingStartDate = null;
     this.pendingEndDate = null;
     this.reservationForm.reset();
     this.minCheckOutDate = null;
     this.maxCheckOutDate = null;
+    this.paymentError = null;
+    this.paymentIntentClientSecret = null;
+    this.paymentIntentId = null;
+    
+   
+    if (this.cardElement) {
+      this.cardElement.unmount();
+      this.cardElement = null;
+    }
+    this.elements = null;
+  }
+
+  togglePaymentForm() {
+    this.showPaymentForm = !this.showPaymentForm;
+    this.paymentError = null;
+    
+    if (this.showPaymentForm) {
+      
+      setTimeout(() => {
+        this.initializeStripe();
+      }, 100);
+    } else {
+      
+      if (this.cardElement) {
+        this.cardElement.unmount();
+        this.cardElement = null;
+      }
+    }
+  }
+
+  async processPayment() {
+    if (!this.stripe || !this.cardElement || !this.paymentIntentClientSecret) {
+      this.paymentError = 'Payment not initialized.';
+      return;
+    }
+
+    this.isProcessingPayment = true;
+    this.paymentError = null;
+
+    try {
+      
+      const { error, paymentIntent } = await this.stripe.confirmCardPayment(
+        this.paymentIntentClientSecret,
+        {
+          payment_method: {
+            card: this.cardElement,
+          },
+        }
+      );
+
+      if (error) {
+        this.paymentError = error.message || 'Payment failed.';
+        this.isProcessingPayment = false;
+        return;
+      }
+
+      if (paymentIntent && paymentIntent.status === 'succeeded') {
+        
+        await this.createReservationAfterPayment();
+      } else {
+        this.paymentError = 'Payment was not completed.';
+        this.isProcessingPayment = false;
+      }
+    } catch (error: any) {
+      console.error('Payment error:', error);
+      this.paymentError = error.message || 'An error occurred during payment.';
+      this.isProcessingPayment = false;
+    }
   }
 
 
-  confirmReservation() {
+  async createReservationAfterPayment() {
     const loggedInUser = this.authService.getMyAuthInfo();
     if (!loggedInUser || !this.pendingStartDate || !this.pendingEndDate) {
       this.message = 'Something went wrong.';
       this.messageType = 'error';
+      this.isProcessingPayment = false;
       return;
     }
+    
     const reservation: Reservation = {
       reservationID: 0,
       accountID: loggedInUser.userId,
@@ -166,21 +381,98 @@ export class ReservationBoxComponent implements OnInit {
       status: true
     };
 
-    this.reservationService.createReservation(reservation).subscribe(() => {
-      this.message = 'Reservation successful! Find it on your profile.';
-      this.messageType = 'success';
-      this.reservationForm.reset();
-      this.confirmMode = false;
-      this.pendingStartDate = null;
-      this.pendingEndDate = null;
-      this.minCheckOutDate = null;
-      this.maxCheckOutDate = null;
+    this.reservationService.createReservation(reservation).subscribe({
+      next: () => {
+        this.message = 'Reservation successful! Payment processed. Find it on your profile.';
+        this.messageType = 'success';
+        this.reservationForm.reset();
+        this.confirmMode = false;
+        this.showPaymentForm = false;
+        this.pendingStartDate = null;
+        this.pendingEndDate = null;
+        this.minCheckOutDate = null;
+        this.maxCheckOutDate = null;
+        this.isProcessingPayment = false;
+        this.paymentError = null;
 
+        
+        if (this.cardElement) {
+          this.cardElement.unmount();
+          this.cardElement = null;
+        }
+        this.elements = null;
+        this.paymentIntentClientSecret = null;
+        this.paymentIntentId = null;
 
-      setTimeout(() => {
-        this.message = null;
-        this.messageType = null;
-      }, 5000);
+        setTimeout(() => {
+          this.message = null;
+          this.messageType = null;
+        }, 25000);
+      },
+      error: (error) => {
+        console.error('Reservation error:', error);
+        this.message = 'Reservation failed. Please contact support.';
+        this.messageType = 'error';
+        this.isProcessingPayment = false;
+        
+        setTimeout(() => {
+          this.message = null;
+          this.messageType = null;
+        }, 5000);
+      }
+    });
+  }
+
+  confirmReservation() {
+    
+    if (this.showPaymentForm) {
+      this.processPayment();
+      return;
+    }
+
+  
+    const loggedInUser = this.authService.getMyAuthInfo();
+    if (!loggedInUser || !this.pendingStartDate || !this.pendingEndDate) {
+      this.message = 'Something went wrong.';
+      this.messageType = 'error';
+      return;
+    }
+    
+    const reservation: Reservation = {
+      reservationID: 0,
+      accountID: loggedInUser.userId,
+      apartmentId: this.apartmentId,
+      startDate: this.pendingStartDate.toISOString(),
+      endDate: this.pendingEndDate.toISOString(),
+      status: true
+    };
+
+    this.reservationService.createReservation(reservation).subscribe({
+      next: () => {
+        this.message = 'Reservation successful! Find it on your profile.';
+        this.messageType = 'success';
+        this.reservationForm.reset();
+        this.confirmMode = false;
+        this.pendingStartDate = null;
+        this.pendingEndDate = null;
+        this.minCheckOutDate = null;
+        this.maxCheckOutDate = null;
+
+        setTimeout(() => {
+          this.message = null;
+          this.messageType = null;
+        }, 5000);
+      },
+      error: (error) => {
+        console.error('Reservation error:', error);
+        this.message = 'Reservation failed. Please try again.';
+        this.messageType = 'error';
+        
+        setTimeout(() => {
+          this.message = null;
+          this.messageType = null;
+        }, 5000);
+      }
     });
   }
 

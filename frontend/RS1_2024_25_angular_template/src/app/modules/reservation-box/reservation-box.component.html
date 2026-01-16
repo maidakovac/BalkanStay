@@ -2,7 +2,7 @@
 
     <p class="avail"> See availability</p>
 
-  <form [formGroup]="reservationForm" (ngSubmit)="submitReservation()" class="reservation-form">
+  <form [formGroup]="reservationForm" (ngSubmit)="submitReservation()" class="reservation-form" ngNoForm>
     <mat-form-field appearance="outline" class="date-picker-field">
       <mat-label>Check In</mat-label>
       <input matInput [matDatepicker]="startPicker" formControlName="startDate" [min]="minDate" [matDatepickerFilter]="startDateFilter"  (dateChange)="onStartDateChange($event.value)">
@@ -22,12 +22,62 @@
     {{ message }}
   </div>
 
-  <div *ngIf="confirmMode" class="confirmation-box">
-    <p class="confirm-text">
-      Confirm reservation from <b>{{ pendingStartDate | date:'dd-MM-yyyy' }} </b> to <b> {{ pendingEndDate | date:'dd-MM-yyyy' }}</b>?
-    </p>
-    <button type="button" class="confirm-btn" (click)="confirmReservation()">Confirm</button>
-    <button type="button" class="cancel-btn" (click)="cancelConfirmation()">Cancel</button>
+  <!-- Modal Overlay -->
+  <div *ngIf="confirmMode" class="modal-overlay" (click)="!isProcessingPayment && cancelConfirmation()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Confirm Reservation</h2>
+        <button type="button" class="close-btn" (click)="cancelConfirmation()" [disabled]="isProcessingPayment" *ngIf="!isProcessingPayment">×</button>
+      </div>
+      
+      <div class="modal-body">
+        <p class="confirm-text">
+          Confirm reservation from <b>{{ pendingStartDate | date:'dd-MM-yyyy' }}</b> to <b>{{ pendingEndDate | date:'dd-MM-yyyy' }}</b>?
+        </p>
+        
+        <div class="price-summary" *ngIf="pricePerNight > 0">
+          <div class="price-info">
+            <div class="price-row">
+              <span>Price per night:</span>
+              <span>€{{ pricePerNight }}</span>
+            </div>
+            <div class="price-row">
+              <span>Number of nights:</span>
+              <span>{{ calculateNights() }}</span>
+            </div>
+            <div class="price-row total-price-row">
+              <span>Total amount:</span>
+              <span class="total-price">€{{ calculateTotalPrice() }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="payment-options">
+          <label class="payment-toggle">
+            <input type="checkbox" [(ngModel)]="showPaymentForm" (change)="togglePaymentForm()" [disabled]="isProcessingPayment">
+            <span>Pay now with Stripe</span>
+          </label>
+        </div>
+
+        <div *ngIf="showPaymentForm" class="payment-form-container">
+          <h4 class="payment-title">Payment Details</h4>
+          <div id="card-element" #cardElement></div>
+          <div *ngIf="paymentError" class="payment-error">{{ paymentError }}</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button 
+          type="button" 
+          class="confirm-btn" 
+          (click)="confirmReservation()"
+          [disabled]="isProcessingPayment">
+          <span *ngIf="!isProcessingPayment">{{ showPaymentForm ? 'Pay & Confirm' : 'Confirm Reservation' }}</span>
+          <span *ngIf="isProcessingPayment">Processing...</span>
+        </button>
+        <button type="button" class="cancel-btn" (click)="cancelConfirmation()" [disabled]="isProcessingPayment">Cancel</button>
+      </div>
+    </div>
   </div>
 
   <div *ngIf="!confirmMode">

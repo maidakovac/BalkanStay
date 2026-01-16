@@ -10,6 +10,9 @@ var config = new ConfigurationBuilder()
     .AddEnvironmentVariables() 
     .Build();
 
+// Configure Stripe
+Stripe.StripeConfiguration.ApiKey = config["Stripe:SecretKey"];
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -49,6 +52,7 @@ builder.Services.AddScoped<TwoFactorAuthService>();
 builder.Services.AddScoped<MyAuthService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<IRedisCacheService, RedisCacheService>();
+builder.Services.AddScoped<StripeService>();
 builder.Services.AddTransient<MyTokenGenerator>();
 builder.Services.AddTransient<PasswordHasherService>();
 
