@@ -45,14 +45,15 @@
 
     <div class="reviews-column">
       <div *ngIf="isLoggedIn()" class="leave-review">
-        <button (click)="openReviewForm()" class="review-btn">{{ 'APARTMENT_DETAILS.LEAVE_REVIEW' | translate }}</button>
+        <button (click)="openReviewForm()" class="review-btn" [disabled]="!hasStayedInApartment || hasAlreadyReviewed">{{ 'APARTMENT_DETAILS.LEAVE_REVIEW' | translate }}</button>
       </div>
 
       <div class="modal-overlay" *ngIf="isReviewFormVisible">
         <div class="modal-content">
           <app-review
             [apartmentId]="apartment.apartmentId"
-            (close)="closeReviewForm()">
+            (close)="closeReviewForm()"
+            (reviewAdded)="onReviewAdded()">
           </app-review>
         </div>
       </div>

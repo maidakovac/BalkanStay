@@ -4,8 +4,10 @@ using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DataTransferObjects;
 using RS1_2024_25.API.ViewModel;
+using RS1_2024_25.API.Services;
+using Microsoft.Extensions.Configuration;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+
 
 namespace RS1_2024_25.API.Controllers
 {
@@ -15,12 +17,15 @@ namespace RS1_2024_25.API.Controllers
     {
 
         private readonly ApplicationDbContext _DbContext;
+        private readonly IRedisCacheService _cacheService;
+        private readonly IConfiguration _configuration;
 
 
-        public ApartmentController(ApplicationDbContext _DbContext)
+        public ApartmentController(ApplicationDbContext _DbContext, IRedisCacheService cacheService, IConfiguration configuration)
         {
-
             this._DbContext = _DbContext;
+            this._cacheService = cacheService;
+            this._configuration = configuration;
         }
 
         //[HttpGet]
@@ -45,9 +50,19 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpGet]
-        public ActionResult<List<ApartmentDTO>> Get()
+        public async Task<ActionResult<List<ApartmentDTO>>> Get()
         {
-            var baseUrl = $"{Request.Scheme}://{Request.Host}"; // Generiše bazni URL, npr. http://localhost:8000
+            const string cacheKey = "apartments:all";
+            
+            // pokusaj da izvuces iz cache-a
+            var cachedApartments = await _cacheService.GetAsync<List<ApartmentDTO>>(cacheKey);
+            if (cachedApartments != null)
+            {
+                return Ok(cachedApartments);
+            }
+
+            // ako nema u cache-u ucitaj iz baze
+            var baseUrl = $"{Request.Scheme}://{Request.Host}"; 
 
             var apartments = _DbContext.Apartments
                                        .Include(x => x.City)
@@ -90,14 +105,27 @@ namespace RS1_2024_25.API.Controllers
                     .ToList()
             }).ToList();
 
+            // sacuvaj u cache u background (ne ceka se)
+            var expirationMinutes = _configuration.GetValue<int>("CacheSettings:ApartmentExpirationMinutes", 15);
+            _cacheService.SetAsyncFireAndForget(cacheKey, apartmentDtos, TimeSpan.FromMinutes(expirationMinutes));
+
             return Ok(apartmentDtos);
         }
 
 
 
         [HttpGet("{ApartmentId}")]
-        public ActionResult<ApartmentDTO> GetById(int ApartmentId)
+        public async Task<ActionResult<ApartmentDTO>> GetById(int ApartmentId)
         {
+            var cacheKey = $"apartment:{ApartmentId}";
+            
+            // pokusaj iz cache-a
+            var cachedApartment = await _cacheService.GetAsync<ApartmentDTO>(cacheKey);
+            if (cachedApartment != null)
+            {
+                return Ok(cachedApartment);
+            }
+
             var apartment = _DbContext.Apartments
                                       .Include(x => x.City)
                                           .ThenInclude(y => y.Country)
@@ -118,8 +146,6 @@ namespace RS1_2024_25.API.Controllers
             {
                 return NotFound();
             }
-
-            // Pripremite DTO
             var apartmentDto = new ApartmentDTO
             {
                 ApartmentId = apartment.ApartmentId,
@@ -138,6 +164,10 @@ namespace RS1_2024_25.API.Controllers
                     .ToList()
             };
 
+            
+            var expirationMinutes = _configuration.GetValue<int>("CacheSettings:ApartmentExpirationMinutes", 15);
+            _cacheService.SetAsyncFireAndForget(cacheKey, apartmentDto, TimeSpan.FromMinutes(expirationMinutes));
+
             return Ok(apartmentDto);
         }
 
@@ -145,7 +175,7 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpDelete("{ApartmentId}")]
 
-        public ActionResult Delete(int ApartmentId)
+        public async Task<ActionResult> Delete(int ApartmentId)
         {
             var apartment = _DbContext.Apartments.Find(ApartmentId);
 
@@ -157,6 +187,10 @@ namespace RS1_2024_25.API.Controllers
             _DbContext.Apartments.Remove(apartment);
             _DbContext.SaveChanges();
 
+            // obrisi iz cache-a
+            await _cacheService.RemoveAsync($"apartment:{ApartmentId}");
+            await _cacheService.RemoveAsync("apartments:all");
+
             return Ok();
         }
 
@@ -165,7 +199,7 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpPost] /// INSERT
 
-        public ActionResult Insert(ApartmentInsertVM apartment)
+        public async Task<ActionResult> Insert(ApartmentInsertVM apartment)
         {
             var newApartment = new Apartment()
             {
@@ -180,6 +214,9 @@ namespace RS1_2024_25.API.Controllers
             _DbContext.Apartments.Add(newApartment);
             _DbContext.SaveChanges();
 
+            // Obriši cache za sve apartmane
+            await _cacheService.RemoveAsync("apartments:all");
+
             return Ok(newApartment);
         }
 
@@ -187,7 +224,7 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpPut] ///UPDATE
 
-        public ActionResult Update(ApartmentUpdateVM apartment)
+        public async Task<ActionResult> Update(ApartmentUpdateVM apartment)
         {
             var updatedApartment = _DbContext.Apartments.Find(apartment.ApartmentId);
 
@@ -205,6 +242,10 @@ namespace RS1_2024_25.API.Controllers
 
             _DbContext.Apartments.Update(updatedApartment);
             _DbContext.SaveChanges();
+
+            // obrisi iz cache-a
+            await _cacheService.RemoveAsync($"apartment:{apartment.ApartmentId}");
+            await _cacheService.RemoveAsync("apartments:all");
 
             return Ok();
         }

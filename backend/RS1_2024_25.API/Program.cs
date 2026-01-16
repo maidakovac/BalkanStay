@@ -15,6 +15,31 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(config.GetConnectionString("db1")));
 
+// redis caching configuration
+var redisConfiguration = config["Redis:Configuration"];
+if (!string.IsNullOrEmpty(redisConfiguration))
+{
+    try
+    {
+        builder.Services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = redisConfiguration;
+            options.InstanceName = config["Redis:InstanceName"] ?? "BalkanStay:";
+        });
+    }
+    catch (Exception ex)
+    {
+        // ako redis ne moze da se konfiguriše, koristi in-memory cache
+        Console.WriteLine($"Warning: Redis configuration failed: {ex.Message}. Using in-memory cache.");
+        builder.Services.AddDistributedMemoryCache();
+    }
+}
+else
+{
+    // fallback na in-memory cache ako redis nije konfigurisan
+    builder.Services.AddDistributedMemoryCache();
+}
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(x => x.OperationFilter<MyAuthorizationSwaggerHeader>());
@@ -23,6 +48,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<TwoFactorAuthService>();
 builder.Services.AddScoped<MyAuthService>();
 builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<IRedisCacheService, RedisCacheService>();
 builder.Services.AddTransient<MyTokenGenerator>();
 builder.Services.AddTransient<PasswordHasherService>();
 
@@ -40,8 +66,6 @@ builder.Services.AddCors(options =>
 
 
 });
-
-builder.Services.AddControllers();
 
 //builder.Services.AddMailKit(config => config.UseMailKit(builder.Configuration.GetSection("MailKitOptions").Get<MailKitOptions>()));
 

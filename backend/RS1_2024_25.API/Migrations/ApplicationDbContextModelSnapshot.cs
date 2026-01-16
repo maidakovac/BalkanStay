@@ -1778,6 +1778,15 @@ namespace RS1_2024_25.API.Migrations
                             LastName = "Omer",
                             Password = "SuperAmar",
                             Username = "amaromer"
+                        },
+                        new
+                        {
+                            AccountID = 15,
+                            Email = "maidakvc@gmail.com",
+                            FirstName = "Maida",
+                            LastName = "Kovac",
+                            Password = "MaidaPass",
+                            Username = "MaidaAdmin"
                         });
                 });
 
@@ -1785,17 +1794,16 @@ namespace RS1_2024_25.API.Migrations
                 {
                     b.HasBaseType("RS1_2024_25.API.Data.Models.Account");
 
-                    b.Property<int>("CityID")
+                    b.Property<int?>("CityID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("GenderID")
+                    b.Property<int?>("GenderID")
                         .HasColumnType("int");
 
                     b.Property<string>("Phone")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasIndex("CityID");
@@ -1814,7 +1822,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "JohnPass",
                             Username = "johndoe",
                             CityID = 1,
-                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2604),
+                            CreatedAt = new DateTime(2026, 1, 16, 16, 15, 39, 827, DateTimeKind.Utc).AddTicks(9550),
                             GenderID = 1,
                             Phone = "+38761000111"
                         },
@@ -1827,7 +1835,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "JanePass",
                             Username = "janedoe",
                             CityID = 2,
-                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2779),
+                            CreatedAt = new DateTime(2026, 1, 16, 16, 15, 39, 827, DateTimeKind.Utc).AddTicks(9630),
                             GenderID = 2,
                             Phone = "+38761000222"
                         },
@@ -1840,7 +1848,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "xxxxx",
                             Username = "xxxxx",
                             CityID = 3,
-                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2794),
+                            CreatedAt = new DateTime(2026, 1, 16, 16, 15, 39, 827, DateTimeKind.Utc).AddTicks(9640),
                             GenderID = 1,
                             Phone = "+38761000222"
                         },
@@ -1853,7 +1861,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "YYYXX",
                             Username = "yyyy",
                             CityID = 4,
-                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2796),
+                            CreatedAt = new DateTime(2026, 1, 16, 16, 15, 39, 827, DateTimeKind.Utc).AddTicks(9640),
                             GenderID = 2,
                             Phone = "+38761000222"
                         },
@@ -1866,9 +1874,22 @@ namespace RS1_2024_25.API.Migrations
                             Password = "password",
                             Username = "izellapin",
                             CityID = 4,
-                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(2798),
+                            CreatedAt = new DateTime(2026, 1, 16, 16, 15, 39, 827, DateTimeKind.Utc).AddTicks(9640),
                             GenderID = 2,
                             Phone = "+38761000222"
+                        },
+                        new
+                        {
+                            AccountID = 16,
+                            Email = "maidakvc@gmail.com",
+                            FirstName = "Maida",
+                            LastName = "Kovac",
+                            Password = "MaidaPass",
+                            Username = "MaidaUser",
+                            CityID = 1,
+                            CreatedAt = new DateTime(2026, 1, 16, 16, 15, 39, 827, DateTimeKind.Utc).AddTicks(9640),
+                            GenderID = 2,
+                            Phone = "+38761000333"
                         });
                 });
 
@@ -1904,7 +1925,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "Izel",
                             Username = "Izel",
                             CityID = 1,
-                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(3484),
+                            CreatedAt = new DateTime(2026, 1, 16, 16, 15, 39, 828, DateTimeKind.Utc),
                             GenderID = 2,
                             Phone = "061-000-111"
                         },
@@ -1917,7 +1938,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "Maida",
                             Username = "Maida",
                             CityID = 2,
-                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(3607),
+                            CreatedAt = new DateTime(2026, 1, 16, 16, 15, 39, 828, DateTimeKind.Utc).AddTicks(80),
                             GenderID = 2,
                             Phone = "061-000-222"
                         },
@@ -1930,7 +1951,7 @@ namespace RS1_2024_25.API.Migrations
                             Password = "Admin",
                             Username = "Admin",
                             CityID = 3,
-                            CreatedAt = new DateTime(2025, 5, 7, 15, 27, 5, 56, DateTimeKind.Utc).AddTicks(3609),
+                            CreatedAt = new DateTime(2026, 1, 16, 16, 15, 39, 828, DateTimeKind.Utc).AddTicks(80),
                             GenderID = 1,
                             Phone = "061-000-333"
                         });
@@ -2211,14 +2232,12 @@ namespace RS1_2024_25.API.Migrations
                     b.HasOne("RS1_2024_25.API.Data.Models.City", "City")
                         .WithMany()
                         .HasForeignKey("CityID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("RS1_2024_25.API.Data.Models.Gender", "Gender")
                         .WithMany()
                         .HasForeignKey("GenderID")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("City");
 

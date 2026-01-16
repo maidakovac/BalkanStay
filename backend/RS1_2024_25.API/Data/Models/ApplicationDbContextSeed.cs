@@ -98,6 +98,15 @@ namespace RS1_2024_25.API.Data
                     FirstName = "Amar",
                     LastName = "Omer",
                     Email = "amaromer@example.com"
+                },
+                new Administrator
+                {
+                    AccountID = 15,
+                    Username = "MaidaAdmin",
+                    Password = "MaidaPass",
+                    FirstName = "Maida",
+                    LastName = "Kovac",
+                    Email = "maidakvc@gmail.com"
                 }
            );
 
@@ -169,6 +178,19 @@ namespace RS1_2024_25.API.Data
                        Phone = "+38761000222",
                        GenderID = 2,
                        CityID = 4,
+                       CreatedAt = DateTime.UtcNow
+                   },
+                   new User
+                   {
+                       AccountID = 16,
+                       Username = "MaidaUser",
+                       Email = "maidakvc@gmail.com",
+                       Password = "MaidaPass",
+                       FirstName = "Maida",
+                       LastName = "Kovac",
+                       Phone = "+38761000333",
+                       GenderID = 2,
+                       CityID = 1,
                        CreatedAt = DateTime.UtcNow
                    }
             );

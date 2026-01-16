@@ -4,6 +4,8 @@ import { ApartmentService } from '../../../services/apartment/apartment.service'
 import { Apartment } from '../../../models/apartment.model';
 import {ReviewService} from '../../../services/review/review.service';
 import { MyAuthService } from '../../../services/auth-services/my-auth.service';
+import { HttpClient } from '@angular/common/http';
+import { Reservation } from '../../../models/reservation.model';
 
 
 @Component({
@@ -20,6 +22,9 @@ export class ApartmentDetailsComponent implements OnInit {
   selectedImage: string = '';
   reviews: any[] = [];
   isReviewFormVisible: boolean = false;
+  hasStayedInApartment: boolean = false;
+  hasAlreadyReviewed: boolean = false;
+  private apiUrl = 'http://localhost:8000/Reservation';
 
 
 
@@ -27,7 +32,8 @@ export class ApartmentDetailsComponent implements OnInit {
     private route: ActivatedRoute,
     private apartmentService: ApartmentService,
     private reviewService: ReviewService,
-    private authService: MyAuthService
+    private authService: MyAuthService,
+    private http: HttpClient
   ) { }
 
   ngOnInit(): void {
@@ -73,16 +79,64 @@ export class ApartmentDetailsComponent implements OnInit {
     this.isReviewFormVisible = false;
   }
 
+  onReviewAdded(): void {
+    // Reload reviews after a new review is added
+    this.loadReviews();
+  }
+
   loadReviews(): void {
     if (this.apartmentId > 0) {
       this.reviewService.getReviewsForApartment(this.apartmentId).subscribe(reviews => {
           this.reviews = reviews;
+          // Check if current user has already reviewed this apartment
+          if (this.isLoggedIn()) {
+            this.checkIfUserAlreadyReviewed();
+          }
         },
         (error) => {
           console.error('Error fetching reviews:', error);
         });
     } else {
       console.warn('Invalid apartment ID, cannot load reviews.');
+    }
+  }
+
+  checkIfUserAlreadyReviewed(): void {
+    const authToken = localStorage.getItem('my-auth-token');
+    if (!authToken) {
+      this.hasAlreadyReviewed = false;
+      return;
+    }
+
+    try {
+      const parsedToken = JSON.parse(authToken);
+      const userId = parsedToken.myAuthInfo?.userId;
+
+      if (!userId) {
+        this.hasAlreadyReviewed = false;
+        return;
+      }
+
+      // Check if user has already reviewed this apartment
+      // Try different possible property names (camelCase and PascalCase)
+      const userReview = this.reviews.find(review => {
+        // Check direct accountID property (camelCase or PascalCase)
+        if (review.accountID === userId || review.AccountID === userId) {
+          return true;
+        }
+        // Check nested account object
+        if (review.account) {
+          return review.account.accountID === userId || 
+                 review.account.AccountID === userId ||
+                 (review.account as any).accountId === userId;
+        }
+        return false;
+      });
+
+      this.hasAlreadyReviewed = !!userReview;
+    } catch (error) {
+      console.error('Error parsing auth token:', error);
+      this.hasAlreadyReviewed = false;
     }
   }
 
@@ -106,6 +160,11 @@ export class ApartmentDetailsComponent implements OnInit {
         } else {
           console.warn("No images found for this apartment");
         }
+
+        // Check if user has stayed in this apartment
+        if (this.isLoggedIn()) {
+          this.checkIfUserHasStayed();
+        }
       },
       (error) => {
         console.error('Error fetching apartment details', error);
@@ -113,5 +172,50 @@ export class ApartmentDetailsComponent implements OnInit {
         this.loading = false;
       }
     );
+  }
+
+  checkIfUserHasStayed(): void {
+    const authToken = localStorage.getItem('my-auth-token');
+    if (!authToken) {
+      this.hasStayedInApartment = false;
+      return;
+    }
+
+    try {
+      const parsedToken = JSON.parse(authToken);
+      const userId = parsedToken.myAuthInfo?.userId;
+      const token = parsedToken.token;
+
+      if (!userId || !token) {
+        this.hasStayedInApartment = false;
+        return;
+      }
+
+      this.http.get<Reservation[]>(`${this.apiUrl}/Get`, {
+        headers: { 'my-auth-token': token }
+      }).subscribe({
+        next: (reservations) => {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+
+          // Check if user has a completed reservation (endDate < today and status = true) for this apartment
+          const hasStayed = reservations.some(res =>
+            res.accountID === userId &&
+            res.apartmentId === this.apartmentId &&
+            res.status === true &&
+            new Date(res.endDate) < today
+          );
+
+          this.hasStayedInApartment = hasStayed;
+        },
+        error: (error) => {
+          console.error('Error checking user reservations:', error);
+          this.hasStayedInApartment = false;
+        }
+      });
+    } catch (error) {
+      console.error('Error parsing auth token:', error);
+      this.hasStayedInApartment = false;
+    }
   }
 }

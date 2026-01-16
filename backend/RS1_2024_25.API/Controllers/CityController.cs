@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.ViewModel;
+using RS1_2024_25.API.Services;
+using Microsoft.Extensions.Configuration;
 
 namespace RS1_2024_25.API.Controllers
 {
@@ -12,20 +14,31 @@ namespace RS1_2024_25.API.Controllers
     public class CityController : Controller
     {
         private readonly ApplicationDbContext _DbContext;
+        private readonly IRedisCacheService _cacheService;
+        private readonly IConfiguration _configuration;
 
 
-        public CityController(ApplicationDbContext _DbContext)
+        public CityController(ApplicationDbContext _DbContext, IRedisCacheService cacheService, IConfiguration configuration)
         {
-
             this._DbContext = _DbContext;
+            this._cacheService = cacheService;
+            this._configuration = configuration;
         }
 
 
 
         [HttpGet]
 
-        public ActionResult<List<City>> Get()
+        public async Task<ActionResult<List<City>>> Get()
         {
+            const string cacheKey = "cities:all";
+            
+            var cachedCities = await _cacheService.GetAsync<List<City>>(cacheKey);
+            if (cachedCities != null)
+            {
+                return Ok(cachedCities);
+            }
+
             var cities = _DbContext.Cities.Include(x=> x.Country).ToList();
 
             if (cities == null)
@@ -33,6 +46,9 @@ namespace RS1_2024_25.API.Controllers
                 return BadRequest();
             }
 
+            
+            var expirationMinutes = _configuration.GetValue<int>("CacheSettings:CityExpirationMinutes", 60);
+            _cacheService.SetAsyncFireAndForget(cacheKey, cities, TimeSpan.FromMinutes(expirationMinutes));
 
             return Ok(cities);
         }
@@ -40,8 +56,17 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpGet("{CityId}")]
 
-        public ActionResult<City> GetById(int CityId)
+        public async Task<ActionResult<City>> GetById(int CityId)
         {
+            var cacheKey = $"city:{CityId}";
+            
+            
+            var cachedCity = await _cacheService.GetAsync<City>(cacheKey);
+            if (cachedCity != null)
+            {
+                return Ok(cachedCity);
+            }
+
             var city = _DbContext.Cities
                                 .Include(x => x.Country)
                                 .FirstOrDefault(a => CityId == CityId);
@@ -51,6 +76,10 @@ namespace RS1_2024_25.API.Controllers
                 return BadRequest();
             }
 
+            
+            var expirationMinutes = _configuration.GetValue<int>("CacheSettings:CityExpirationMinutes", 60);
+            _cacheService.SetAsyncFireAndForget(cacheKey, city, TimeSpan.FromMinutes(expirationMinutes));
+
             return Ok(city);
         }
 
@@ -59,17 +88,21 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpDelete("{CityId}")]
 
-        public ActionResult Delete(int CityId)
+        public async Task<ActionResult> Delete(int CityId)
         {
-            var city = _DbContext.Apartments.Find(CityId);
+            var city = _DbContext.Cities.Find(CityId);
 
             if (city == null)
             {
                 return BadRequest();
             }
 
-            _DbContext.Apartments.Remove(city);
+            _DbContext.Cities.Remove(city);
             _DbContext.SaveChanges();
+
+            await _cacheService.RemoveAsync($"city:{CityId}");
+            await _cacheService.RemoveAsync("cities:all");
+            await _cacheService.RemoveAsync("apartments:all"); 
 
             return Ok();
         }
@@ -79,7 +112,7 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpPost] /// INSERT
 
-        public ActionResult Insert(CityInsertVM city)
+        public async Task<ActionResult> Insert(CityInsertVM city)
         {
             var newCity = new City()
             {
@@ -90,6 +123,9 @@ namespace RS1_2024_25.API.Controllers
             _DbContext.Cities.Add(newCity);
             _DbContext.SaveChanges();
 
+            
+            await _cacheService.RemoveAsync("cities:all");
+            await _cacheService.RemoveAsync("apartments:all");
 
             return Ok(newCity);
         }
@@ -99,7 +135,7 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpPut] ///UPDATE
 
-        public ActionResult Update(City city)
+        public async Task<ActionResult> Update(City city)
         {
             var updatedCity = _DbContext.Cities.Find(city.ID);
 
@@ -114,6 +150,11 @@ namespace RS1_2024_25.API.Controllers
 
             _DbContext.Cities.Update(updatedCity);
             _DbContext.SaveChanges();
+
+            
+            await _cacheService.RemoveAsync($"city:{city.ID}");
+            await _cacheService.RemoveAsync("cities:all");
+            await _cacheService.RemoveAsync("apartments:all");
 
             return Ok(updatedCity);
         }

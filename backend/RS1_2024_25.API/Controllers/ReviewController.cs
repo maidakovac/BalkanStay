@@ -48,7 +48,7 @@ namespace RS1_2024_25.API.Controllers
             var reviews = _DbContext.Reviews
                                      .Include(x => x.Apartment)
                                      .Include(x => x.Account)
-                                     .FirstOrDefault(a => ReviewID == ReviewID);
+                                     .FirstOrDefault(a => a.ReviewID == ReviewID);
 
             if (reviews == null)
             {
