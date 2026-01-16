@@ -6,8 +6,20 @@
   <div class="container-main">
 
   <div class="image-gallery">
-    <div class="main-image">
-      <img [src]="selectedImage" alt="Main Apartment Image">
+    <div class="main-image-container">
+      <div class="main-image-wrapper" (wheel)="onImageWheel($event)">
+        <img 
+          [src]="selectedImage" 
+          alt="Main Apartment Image" 
+          class="zoomable-image"
+          [style.transform]="getImageTransform()"
+          [style.cursor]="zoomLevel > 1 ? (isDragging ? 'grabbing' : 'grab') : 'zoom-in'"
+          (mousedown)="onImageMouseDown($event)"
+        >
+      </div>
+      <div class="zoom-controls" *ngIf="zoomLevel > 1">
+        <button class="reset-zoom-btn" (click)="resetZoom()" title="Reset zoom">Reset</button>
+      </div>
     </div>
 
     <div class="thumbnail-list">
@@ -17,6 +29,7 @@
         alt="Thumbnail"
         (click)="selectImage(imagePath)"
         [class.selected]="imagePath === selectedImage"
+        class="zoomable-thumbnail"
       />
     </div>
   </div>
