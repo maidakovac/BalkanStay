@@ -25,7 +25,7 @@ export class ReservationService {
   }
 
   getOccupiedDates(apartmentId: number): Observable<{ startDate: Date, endDate: Date }[]> {
-    return this.http.get<{ startDate: string, endDate: string }[]>(`${this.apiUrl}/GetOccupiedDates/GetOccupiedDates/${apartmentId}`).pipe(
+    return this.http.get<{ startDate: string, endDate: string }[]>(`${this.apiUrl}/GetOccupiedDates/${apartmentId}`).pipe(
       map(dates => {
         return dates.map(date => {
           return {

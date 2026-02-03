@@ -194,9 +194,6 @@ namespace RS1_2024_25.API.Controllers
             return Ok();
         }
 
-
-
-
         [HttpPost] /// INSERT
 
         public async Task<ActionResult> Insert(ApartmentInsertVM apartment)

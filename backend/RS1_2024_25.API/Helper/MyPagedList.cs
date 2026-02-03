@@ -1,10 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace RS1_2024_25.API.Helper;
 
 public class MyPagedList<T>
 {
     public T[] DataItems { get; set; }
+    
     private MyPagedList(T[] items, int totalCount, int pageNumber, int pageSize)
     {
         TotalCount = totalCount;
@@ -14,14 +15,22 @@ public class MyPagedList<T>
         DataItems = items;
     }
 
-    public int CurrentPage { get; }
-    public int TotalPages { get; }
-    public int PageSize { get; }
-    public int TotalCount { get; }
+    public MyPagedList()
+    {
+        DataItems = Array.Empty<T>();
+        TotalCount = 0;
+        CurrentPage = 1;
+        PageSize = 20;
+        TotalPages = 0;
+    }
+
+    public int CurrentPage { get; set; }
+    public int TotalPages { get; set; }
+    public int PageSize { get; set; }
+    public int TotalCount { get; set; }
     public bool HasPrevious => CurrentPage > 1;
     public bool HasNext => CurrentPage < TotalPages;
 
-    // Asynchronous Create method
     public static async Task<MyPagedList<T>> CreateAsync(IQueryable<T> source, MyPagedRequest pagingRequest, CancellationToken cancellationToken)
     {
         var totalCount = await source.CountAsync();

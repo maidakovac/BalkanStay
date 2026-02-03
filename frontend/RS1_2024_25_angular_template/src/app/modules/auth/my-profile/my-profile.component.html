@@ -86,11 +86,112 @@
 
 
       <div *ngIf="selectedMenuItem === 'My Travels'" class="travels-section" [@fadeAnimation]>
-        <h2>{{ 'MY_PROFILE.MY_TRAVELS' | translate }}</h2>
-        <div *ngIf="travels.length === 0" class="no-travels">
-          <p>{{ 'MY_PROFILE.NO_TRAVELS' | translate }}</p>
+        <div class="section-header">
+          <h2>{{ 'MY_PROFILE.MY_TRAVELS' | translate }}</h2>
+          <button class="btn btn-primary" (click)="openReservationModal()">
+            <i class="fas fa-plus"></i> Add Reservation
+          </button>
         </div>
-        <div class="travels-grid">
+
+        <!-- Filter Form -->
+        <div class="filter-section">
+          <h3>Filter Reservations</h3>
+          <form [formGroup]="filterForm" (ngSubmit)="applyFilter()">
+            <div class="filter-row">
+              <div class="filter-group">
+                <label for="filterApartmentName">Apartment:</label>
+                <select id="filterApartmentName" formControlName="filterApartmentName" class="form-control">
+                  <option value="">All Apartments</option>
+                  <option *ngFor="let apartmentName of filterApartmentNames" [value]="apartmentName">
+                    {{ apartmentName }}
+                  </option>
+                </select>
+                <div *ngIf="filterApartmentNames.length === 0" class="filter-hint">
+                  No apartments available
+                </div>
+              </div>
+              <div class="filter-group">
+                <label for="filterCityName">City:</label>
+                <select id="filterCityName" formControlName="filterCityName" class="form-control">
+                  <option value="">All Cities</option>
+                  <option *ngFor="let cityName of filterCityNames" [value]="cityName">
+                    {{ cityName }}
+                  </option>
+                </select>
+                <div *ngIf="filterCityNames.length === 0" class="filter-hint">
+                  No cities available
+                </div>
+              </div>
+              <div class="filter-group">
+                <label for="filterStatus">Status:</label>
+                <select id="filterStatus" formControlName="filterStatus" class="form-control">
+                  <option value="">All</option>
+                  <option value="true">Active</option>
+                  <option value="false">Cancelled</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="filterCheckInDate">Check In Date From:</label>
+                <input type="date" id="filterCheckInDate" formControlName="filterCheckInDate" class="form-control">
+              </div>
+              <div class="filter-group">
+                <label for="filterCheckOutDate">Check Out Date To:</label>
+                <input type="date" id="filterCheckOutDate" formControlName="filterCheckOutDate" class="form-control">
+              </div>
+            </div>
+            <div class="filter-actions">
+              <button type="submit" class="btn btn-primary">Apply Filter</button>
+              <button type="button" class="btn btn-secondary" (click)="resetFilter()">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Reservations Table -->
+        <div class="reservations-table-section">
+          <table class="reservations-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Apartment</th>
+                <th>City</th>
+                <th>Check In Date</th>
+                <th>Check Out Date</th>
+                <th>Status</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let reservation of filteredReservations">
+                <td>{{ reservation.reservationID }}</td>
+                <td>{{ reservation.apartmentName || '-' }}</td>
+                <td>{{ reservation.cityName || '-' }}</td>
+                <td>{{ reservation.startDate | date:'short' }}</td>
+                <td>{{ reservation.endDate | date:'short' }}</td>
+                <td>
+                  <span [class]="reservation.status ? 'status-active' : 'status-cancelled'">
+                    {{ reservation.status ? 'Active' : 'Cancelled' }}
+                  </span>
+                </td>
+                <td>{{ reservation.username || '-' }}</td>
+                <td>{{ reservation.email || '-' }}</td>
+                <td class="actions-cell">
+                  <button class="btn btn-sm btn-primary" (click)="openReservationModal(reservation)">
+                    <i class="fas fa-edit"></i> Edit
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="filteredReservations.length === 0">
+                <td colspan="9" class="no-data">No reservations found</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Original Travels Grid (kept for backward compatibility) -->
+        <div *ngIf="travels.length > 0" class="travels-grid">
+          <h3>Past Travels</h3>
           <div *ngFor="let travel of travels" class="travel-card">
             <div class="travel-header">
               <h3>{{ travel.apartment.city }}</h3>
@@ -276,5 +377,88 @@
   </div>
 
 </ng-container>
+
+<!-- Reservation CRUD Modal -->
+<div *ngIf="isReservationModalOpen" class="modal-overlay" (click)="closeReservationModal()">
+  <div class="modal-content reservation-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditMode ? 'Edit Reservation' : 'Add New Reservation' }}</h2>
+      <button class="close-button" (click)="closeReservationModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="reservationForm" (ngSubmit)="saveReservation()">
+        <!-- Apartment Name (read-only in edit mode) -->
+        <div class="form-group" *ngIf="isEditMode">
+          <label for="apartmentName">Apartment:</label>
+          <input type="text" id="apartmentName" [value]="editingApartmentName" class="form-control" readonly>
+        </div>
+
+        <!-- Apartment Dropdown (only for create mode) -->
+        <div class="form-group" *ngIf="!isEditMode">
+          <label for="apartmentId">Apartment *</label>
+          <select id="apartmentId" formControlName="apartmentId" class="form-control">
+            <option value="">Select Apartment</option>
+            <option *ngFor="let apartment of apartments" [value]="apartment.apartmentId">
+              {{ apartment.name }} (ID: {{ apartment.apartmentId }})
+            </option>
+          </select>
+          <div *ngIf="reservationForm.get('apartmentId')?.invalid && reservationForm.get('apartmentId')?.touched" class="error-message">
+            Apartment is required
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">Start Date *</label>
+          <input type="date" id="startDate" formControlName="startDate" class="form-control">
+          <div *ngIf="reservationForm.get('startDate')?.invalid && reservationForm.get('startDate')?.touched" class="error-message">
+            Start Date is required
+          </div>
+          <div *ngIf="reservationForm.errors?.['startDatePast']" class="error-message">
+            Start Date cannot be in the past
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">End Date *</label>
+          <input type="date" id="endDate" formControlName="endDate" class="form-control">
+          <div *ngIf="reservationForm.get('endDate')?.invalid && reservationForm.get('endDate')?.touched" class="error-message">
+            End Date is required
+          </div>
+          <div *ngIf="reservationForm.errors?.['dateRangeInvalid']" class="error-message">
+            End Date must be after Start Date
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary" [disabled]="reservationForm.invalid">
+            {{ isEditMode ? 'Update' : 'Create' }}
+          </button>
+          <button type="button" class="btn btn-danger" *ngIf="isEditMode" (click)="openCancelConfirmDialog()">
+            Cancel Reservation
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="closeReservationModal()">Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Reservation Confirmation Dialog -->
+<div *ngIf="showCancelConfirmDialog" class="modal-overlay" (click)="closeCancelConfirmDialog()">
+  <div class="modal-content confirm-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Cancel Reservation</h2>
+      <button class="close-button" (click)="closeCancelConfirmDialog()">×</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to cancel this reservation?</p>
+      <p class="warning-text">This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-danger" (click)="confirmCancelReservation()">Yes, Cancel Reservation</button>
+      <button type="button" class="btn btn-secondary" (click)="closeCancelConfirmDialog()">No, Keep Reservation</button>
+    </div>
+  </div>
+</div>
 
 <app-footer></app-footer>

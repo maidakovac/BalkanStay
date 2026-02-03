@@ -59,6 +59,21 @@ interface Reservation {
   status: boolean;
 }
 
+interface ReservationDTO {
+  reservationID: number;
+  accountID: number;
+  apartmentId: number;
+  startDate: string;
+  endDate: string;
+  status: boolean;
+  username?: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  apartmentName?: string;
+  cityName?: string;
+}
+
 interface Apartment {
   apartmentId: number;
   name: string;
@@ -131,9 +146,9 @@ interface ApartmentDetails extends Apartment {
 
 })
 export class MyProfileComponent implements OnInit {
-  selectedMenuItem: string = 'Edit Profile'; // Default selected item
+  selectedMenuItem: string = 'Edit Profile';
   public apiUrl = 'http://localhost:8000';
-  profileImageUrl: string = this.apiUrl + '/images/default.jpg'; // Default image path
+  profileImageUrl: string = this.apiUrl + '/images/default.jpg';
   isImageLoading: boolean = false;
   selectedFile: File | null = null;
   profileForm: FormGroup;
@@ -141,24 +156,33 @@ export class MyProfileComponent implements OnInit {
   errorMessage: string | null = null;
   successMessage: string | null = null;
 
-  // Travels data
   travels: Travel[] = [];
 
-  // Bookings data
   bookings: Reservation[] = [];
 
-  // Payments data
   totalSpent: number = 0;
   upcomingPayments: number = 0;
   payments: Payment[] = [];
 
-  // Reviews data
   reviews: Review[] = [];
 
-  // Add these properties
   selectedBooking: any = null;
   isModalOpen: boolean = false;
   apartmentDetails: any = null;
+
+  reservations: ReservationDTO[] = [];
+  filteredReservations: ReservationDTO[] = [];
+  reservationForm: FormGroup;
+  filterForm: FormGroup;
+  isReservationModalOpen: boolean = false;
+  isEditMode: boolean = false;
+  editingReservationId: number | null = null;
+  apartments: Apartment[] = [];
+  currentUserId: number | null = null;
+  filterApartmentNames: string[] = [];
+  filterCityNames: string[] = [];
+  editingApartmentName: string = '';
+  showCancelConfirmDialog: boolean = false;
 
   constructor(private fb: FormBuilder, private http: HttpClient) {
     this.profileForm = this.fb.group({
@@ -170,6 +194,40 @@ export class MyProfileComponent implements OnInit {
       cityID: [''],
       genderID: ['']
     });
+
+    this.reservationForm = this.fb.group({
+      apartmentId: ['', [Validators.required, Validators.min(1)]],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required]
+    }, { validators: this.dateRangeValidator });
+
+    this.filterForm = this.fb.group({
+      filterApartmentName: [''],
+      filterCityName: [''],
+      filterStatus: [''],
+      filterCheckInDate: [''],
+      filterCheckOutDate: ['']
+    });
+  }
+
+  dateRangeValidator(form: FormGroup) {
+    const startDate = form.get('startDate')?.value;
+    const endDate = form.get('endDate')?.value;
+
+    if (startDate && endDate) {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+
+      if (end <= start) {
+        return { dateRangeInvalid: true };
+      }
+
+      if (start < new Date(new Date().setHours(0, 0, 0, 0))) {
+        return { startDatePast: true };
+      }
+    }
+
+    return null;
   }
 
   ngOnInit() {
@@ -178,6 +236,9 @@ export class MyProfileComponent implements OnInit {
     this.loadUserTravels();
     this.loadPayments();
     this.loadUserReviews();
+    this.loadReservations();
+    this.loadApartments();
+    this.loadCurrentUserId();
   }
 
   selectMenuItem(item: string) {
@@ -187,13 +248,11 @@ export class MyProfileComponent implements OnInit {
   onImageSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
-      // Validate file type
       if (!file.type.startsWith('image/')) {
         this.errorMessage = 'Please select a valid image file.';
         return;
       }
 
-      // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         this.errorMessage = 'Image size should be less than 5MB.';
         return;
@@ -220,12 +279,10 @@ export class MyProfileComponent implements OnInit {
       const userId = parsedToken.myAuthInfo.userId;
       const token = parsedToken.token;
 
-      // Create FormData
       const formData = new FormData();
       formData.append('file', this.selectedFile);
       formData.append('userId', userId.toString());
 
-      // Make the request without withCredentials
       this.http.post(`${this.apiUrl}/User/UploadProfileImage`, formData, {
         headers: {
           'my-auth-token': token,
@@ -241,7 +298,7 @@ export class MyProfileComponent implements OnInit {
             this.errorMessage = 'Invalid response from server';
           }
           this.isImageLoading = false;
-          this.loadUserData(); // Reload user data to ensure everything is in sync
+          this.loadUserData();
         },
         error: (error) => {
           console.error('Upload error:', error);
@@ -252,7 +309,7 @@ export class MyProfileComponent implements OnInit {
             this.errorMessage = 'Failed to upload profile image. Please try again.';
           }
           this.isImageLoading = false;
-          this.loadUserData(); // Revert to previous image if upload fails
+          this.loadUserData();
         }
       });
     } catch (error) {
@@ -313,7 +370,7 @@ export class MyProfileComponent implements OnInit {
 
   resetForm() {
     this.profileForm.reset();
-    this.loadUserData(); // Reload the original user data
+    this.loadUserData();
   }
 
   public loadUserData() {
@@ -330,14 +387,13 @@ export class MyProfileComponent implements OnInit {
           this.isLoading = false;
           return;
         }
-        
+
         console.log(' Loading user data with userId:', userId);
         console.log(' Using token:', token.substring(0, 10) + '...');
-        
-        // Determine correct endpoint based on user role
+
         const isOwner = parsedToken.myAuthInfo?.isOwner;
         const isAdmin = parsedToken.myAuthInfo?.isAdmin;
-        
+
         let endpoint = '';
         if (isAdmin) {
           endpoint = `${this.apiUrl}/Administrator/Get/${userId}`;
@@ -346,8 +402,8 @@ export class MyProfileComponent implements OnInit {
         } else {
           endpoint = `${this.apiUrl}/User/Get/${userId}`;
         }
-        
-        
+
+
 
         this.http.get<UserProfile>(endpoint,  {
 
@@ -403,13 +459,12 @@ export class MyProfileComponent implements OnInit {
     }
   }
 
-  // Booking actions
   cancelBooking(bookingId: number) {
     if (confirm('Are you sure you want to cancel this booking?')) {
-      this.http.put(`${this.apiUrl}/Reservation/Cancel?ReservationID=${bookingId}`, {})
+      this.http.put(`${this.apiUrl}/Reservation/Cancel?ReservationID=${bookingId}`, null)
         .subscribe({
           next: () => {
-            this.loadUserBookings(); // Reload bookings after cancellation
+            this.loadUserBookings();
             this.successMessage = 'Booking cancelled successfully';
           },
           error: (error) => {
@@ -431,7 +486,6 @@ export class MyProfileComponent implements OnInit {
         const parsedToken = JSON.parse(authToken);
         const token = parsedToken.token;
 
-        // Fetch apartment details
         this.http.get<any>(`${this.apiUrl}/Apartment/GetById/${booking.apartmentId}`, {
           headers: { 'my-auth-token': token }
         }).subscribe({
@@ -451,14 +505,11 @@ export class MyProfileComponent implements OnInit {
     }
   }
 
-  // Activity actions
   bookActivity(activityTitle: string) {
-    // TODO: Implement activity booking
     console.log('Booking activity:', activityTitle);
   }
 
   saveActivity(activityTitle: string) {
-    // TODO: Implement activity saving
     console.log('Saving activity:', activityTitle);
   }
 
@@ -643,11 +694,9 @@ export class MyProfileComponent implements OnInit {
                   const endDate = new Date(reservation.endDate);
                   const today = new Date();
 
-                  // Calculate nights
                   const nights = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24));
 
-                  // Calculate total amount using apartment's actual price
-                  const totalAmount = apartment.pricePerNight * nights;
+                  const totalAmount = nights * apartment.pricePerNight;
 
                   const payment: Payment = {
                     reservationID: reservation.reservationID,
@@ -667,7 +716,6 @@ export class MyProfileComponent implements OnInit {
 
                   payments.push(payment);
 
-                  // Update the component properties
                   this.totalSpent = totalSpent;
                   this.upcomingPayments = upcomingPayments;
                   this.payments = payments.sort((a, b) =>
@@ -709,10 +757,9 @@ export class MyProfileComponent implements OnInit {
             const reviewsWithApartments: Review[] = [];
 
             userReviews.forEach(review => {
-              // Dodaj .id ako ne postoji
               const normalizedReview = {
                 ...review,
-                id: (review as any).id || (review as any).reviewID // mapira ReviewID ako je potrebno
+                id: (review as any).id || (review as any).reviewID
               };
 
               this.http.get<Apartment>(`${this.apiUrl}/Apartment/GetById/${normalizedReview.apartmentId}`, {
@@ -757,7 +804,6 @@ export class MyProfileComponent implements OnInit {
 
 
   editReview(reviewId: number) {
-    // Implement edit functionality
     console.log('Editing review:', reviewId);
   }
 
@@ -803,7 +849,7 @@ export class MyProfileComponent implements OnInit {
         next: (details) => {
           this.apartmentDetails = {
             ...details,
-            country: 'Bosnia and Herzegovina' // Set default country if not provided by API
+            country: 'Bosnia and Herzegovina'
           };
           this.isModalOpen = true;
         },
@@ -829,5 +875,361 @@ export class MyProfileComponent implements OnInit {
       return nights * this.apartmentDetails.pricePerNight;
     }
     return 0;
+  }
+
+  loadCurrentUserId(): void {
+    const authToken = localStorage.getItem('my-auth-token');
+    if (authToken) {
+      try {
+        const parsedToken = JSON.parse(authToken);
+        this.currentUserId = parsedToken.myAuthInfo.userId;
+        if (this.currentUserId) {
+          this.loadFilterOptions();
+        }
+      } catch (error) {
+        console.error('Error parsing auth token:', error);
+      }
+    }
+  }
+
+  loadApartments(): void {
+    const authToken = localStorage.getItem('my-auth-token');
+    if (authToken) {
+      try {
+        const parsedToken = JSON.parse(authToken);
+        const token = parsedToken.token;
+
+        this.http.get<Apartment[]>(`${this.apiUrl}/Apartment/Get`, {
+          headers: { 'my-auth-token': token }
+        }).subscribe({
+          next: (apartments) => {
+            this.apartments = apartments;
+          },
+          error: (error) => {
+            console.error('Error loading apartments:', error);
+          }
+        });
+      } catch (error) {
+        console.error('Error parsing auth token:', error);
+      }
+    }
+  }
+
+  loadReservations(): void {
+    const authToken = localStorage.getItem('my-auth-token');
+    if (authToken) {
+      try {
+        const parsedToken = JSON.parse(authToken);
+        const token = parsedToken.token;
+
+        this.http.get<ReservationDTO[]>(`${this.apiUrl}/Reservation/Get`, {
+          headers: { 'my-auth-token': token }
+        }).subscribe({
+          next: (reservations) => {
+            console.log('Reservations loaded:', reservations);
+            this.reservations = reservations;
+            this.filteredReservations = reservations;
+            if (this.currentUserId) {
+              this.loadFilterOptions();
+            }
+          },
+          error: (error) => {
+            console.error('Error loading reservations:', error);
+            this.errorMessage = 'Failed to load reservations';
+          }
+        });
+      } catch (error) {
+        console.error('Error parsing auth token:', error);
+      }
+    }
+  }
+
+  applyFilter(): void {
+    const filterValues = this.filterForm.value;
+    this.filteredReservations = this.reservations.filter(reservation => {
+      if (filterValues.filterApartmentName &&
+          reservation.apartmentName !== filterValues.filterApartmentName) {
+        return false;
+      }
+
+      if (filterValues.filterCityName &&
+          reservation.cityName !== filterValues.filterCityName) {
+        return false;
+      }
+
+      if (filterValues.filterStatus !== '' && reservation.status !== (filterValues.filterStatus === 'true')) {
+        return false;
+      }
+
+      if (filterValues.filterCheckInDate) {
+        const filterDate = new Date(filterValues.filterCheckInDate);
+        filterDate.setHours(0, 0, 0, 0);
+        const reservationDate = new Date(reservation.startDate);
+        reservationDate.setHours(0, 0, 0, 0);
+        if (reservationDate < filterDate) {
+          return false;
+        }
+      }
+
+      if (filterValues.filterCheckOutDate) {
+        const filterDate = new Date(filterValues.filterCheckOutDate);
+        filterDate.setHours(23, 59, 59, 999);
+        const reservationDate = new Date(reservation.endDate);
+        reservationDate.setHours(23, 59, 59, 999);
+        if (reservationDate > filterDate) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }
+
+  resetFilter(): void {
+    this.filterForm.reset();
+    this.filteredReservations = this.reservations;
+  }
+
+  openReservationModal(reservation?: ReservationDTO): void {
+    this.isReservationModalOpen = true;
+    if (reservation) {
+      this.isEditMode = true;
+      this.editingReservationId = reservation.reservationID;
+      this.editingApartmentName = reservation.apartmentName || '';
+
+      const formatDateForInput = (dateString: string): string => {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '';
+        return date.toISOString().split('T')[0];
+      };
+
+      this.reservationForm.patchValue({
+        apartmentId: reservation.apartmentId,
+        startDate: formatDateForInput(reservation.startDate),
+        endDate: formatDateForInput(reservation.endDate)
+      });
+    } else {
+      this.isEditMode = false;
+      this.editingReservationId = null;
+      this.editingApartmentName = '';
+      this.reservationForm.reset({
+        apartmentId: '',
+        startDate: '',
+        endDate: ''
+      });
+    }
+  }
+
+  closeReservationModal(): void {
+    this.isReservationModalOpen = false;
+    this.isEditMode = false;
+    this.editingReservationId = null;
+    this.editingApartmentName = '';
+    this.showCancelConfirmDialog = false;
+    this.reservationForm.reset();
+  }
+
+  saveReservation(): void {
+    if (this.reservationForm.invalid) {
+      Object.keys(this.reservationForm.controls).forEach(key => {
+        this.reservationForm.get(key)?.markAsTouched();
+      });
+      return;
+    }
+
+    const authToken = localStorage.getItem('my-auth-token');
+    if (!authToken) {
+      this.errorMessage = 'Authentication token not found';
+      return;
+    }
+
+    try {
+      const parsedToken = JSON.parse(authToken);
+      const token = parsedToken.token;
+      const formValue = this.reservationForm.value;
+
+      const reservationData = {
+        accountID: this.currentUserId || 0,
+        apartmentId: formValue.apartmentId,
+        startDate: new Date(formValue.startDate).toISOString(),
+        endDate: new Date(formValue.endDate).toISOString(),
+        status: true
+      };
+
+      if (this.isEditMode && this.editingReservationId) {
+        const updateData = {
+          reservationID: this.editingReservationId,
+          accountID: this.currentUserId || 0,
+          apartmentId: formValue.apartmentId,
+          startDate: new Date(formValue.startDate).toISOString(),
+          endDate: new Date(formValue.endDate).toISOString(),
+          status: true
+        };
+
+        this.http.put(`${this.apiUrl}/Reservation/Update`, updateData, {
+          headers: { 'my-auth-token': token }
+        }).subscribe({
+          next: () => {
+            this.successMessage = 'Reservation updated successfully';
+            this.closeReservationModal();
+            this.loadReservations();
+            this.loadFilterOptions();
+          },
+          error: (error) => {
+            console.error('Error updating reservation:', error);
+            if (error.error && error.error.errors) {
+              const errorMessages = Object.values(error.error.errors).flat();
+              this.errorMessage = errorMessages.join(', ');
+            } else {
+              this.errorMessage = error.error?.message || 'Failed to update reservation';
+            }
+          }
+        });
+      } else {
+        const reservationData = {
+          accountID: this.currentUserId || 0,
+          apartmentId: formValue.apartmentId,
+          startDate: new Date(formValue.startDate).toISOString(),
+          endDate: new Date(formValue.endDate).toISOString(),
+          status: true
+        };
+        this.http.post(`${this.apiUrl}/Reservation/Insert`, reservationData, {
+          headers: { 'my-auth-token': token }
+        }).subscribe({
+          next: () => {
+            this.successMessage = 'Reservation created successfully';
+            this.closeReservationModal();
+            this.loadReservations();
+            this.loadFilterOptions();
+          },
+          error: (error) => {
+            console.error('Error creating reservation:', error);
+            if (error.error && error.error.errors) {
+              const errorMessages = Object.values(error.error.errors).flat();
+              this.errorMessage = errorMessages.join(', ');
+            } else {
+              this.errorMessage = error.error?.message || 'Failed to create reservation';
+            }
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error parsing auth token:', error);
+      this.errorMessage = 'Invalid authentication token';
+    }
+  }
+
+  deleteReservation(reservationId: number): void {
+    if (!confirm('Are you sure you want to delete this reservation?')) {
+      return;
+    }
+
+    const authToken = localStorage.getItem('my-auth-token');
+    if (!authToken) {
+      this.errorMessage = 'Authentication token not found';
+      return;
+    }
+
+    try {
+      const parsedToken = JSON.parse(authToken);
+      const token = parsedToken.token;
+
+      this.http.delete(`${this.apiUrl}/Reservation/Delete/${reservationId}`, {
+        headers: { 'my-auth-token': token }
+      }).subscribe({
+        next: () => {
+          this.successMessage = 'Reservation deleted successfully';
+          this.loadReservations();
+          this.loadFilterOptions();
+        },
+        error: (error) => {
+          console.error('Error deleting reservation:', error);
+          this.errorMessage = 'Failed to delete reservation';
+        }
+      });
+    } catch (error) {
+      console.error('Error parsing auth token:', error);
+      this.errorMessage = 'Invalid authentication token';
+    }
+  }
+
+  loadFilterOptions(): void {
+    if (!this.currentUserId) {
+      return;
+    }
+
+    const authToken = localStorage.getItem('my-auth-token');
+    if (!authToken) {
+      return;
+    }
+
+    try {
+      const parsedToken = JSON.parse(authToken);
+      const token = parsedToken.token;
+
+      this.http.get<{ apartmentNames: string[], cityNames: string[] }>(
+        `${this.apiUrl}/Reservation/GetFilterOptions/${this.currentUserId}`,
+        { headers: { 'my-auth-token': token } }
+      ).subscribe({
+        next: (data) => {
+          console.log('Filter options loaded:', data);
+          this.filterApartmentNames = data.apartmentNames || [];
+          this.filterCityNames = data.cityNames || [];
+          console.log('Apartment names:', this.filterApartmentNames);
+          console.log('City names:', this.filterCityNames);
+        },
+        error: (error) => {
+          console.error('Error loading filter options:', error);
+          this.errorMessage = 'Failed to load filter options';
+        }
+      });
+    } catch (error) {
+      console.error('Error parsing auth token:', error);
+    }
+  }
+
+  openCancelConfirmDialog(): void {
+    this.showCancelConfirmDialog = true;
+  }
+
+  closeCancelConfirmDialog(): void {
+    this.showCancelConfirmDialog = false;
+  }
+
+  confirmCancelReservation(): void {
+    if (!this.editingReservationId) {
+      return;
+    }
+
+    const authToken = localStorage.getItem('my-auth-token');
+    if (!authToken) {
+      this.errorMessage = 'Authentication token not found';
+      return;
+    }
+
+    try {
+      const parsedToken = JSON.parse(authToken);
+      const token = parsedToken.token;
+
+      this.http.put(`${this.apiUrl}/Reservation/Cancel?ReservationID=${this.editingReservationId}`, null, {
+        headers: { 'my-auth-token': token }
+      }).subscribe({
+        next: () => {
+          this.successMessage = 'Reservation cancelled successfully';
+          this.closeCancelConfirmDialog();
+          this.closeReservationModal();
+          this.loadReservations();
+          this.loadFilterOptions();
+        },
+        error: (error) => {
+          console.error('Error cancelling reservation:', error);
+          this.errorMessage = error.error?.message || 'Failed to cancel reservation';
+        }
+      });
+    } catch (error) {
+      console.error('Error parsing auth token:', error);
+      this.errorMessage = 'Invalid authentication token';
+    }
   }
 }

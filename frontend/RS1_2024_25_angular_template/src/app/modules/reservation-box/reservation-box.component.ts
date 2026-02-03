@@ -47,8 +47,9 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
   confirmMode: boolean = false;
   pendingStartDate: Date | null = null;
   pendingEndDate: Date | null = null;
-  
-  // Stripe
+  modalStep: 1 | 2 = 1;
+  paymentMethod: 'cash' | 'card' = 'cash';
+
   stripe: Stripe | null = null;
   elements: StripeElements | null = null;
   cardElement: StripeCardElement | null = null;
@@ -212,14 +213,13 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
     const isLastDayOfReservation = this.occupiedDates.some((d, index, array) => {
       const nextDay = new Date(d);
-      nextDay.setDate(nextDay.getDate() + 1); //sljedeci dan
+      nextDay.setDate(nextDay.getDate() + 1);
       return (
         d.getTime() === normalizedDate.getTime() &&
         !array.some(occupiedDate => occupiedDate.getTime() === nextDay.getTime())
       );
     });
 
-    // dozvoljava datum ako nije occupied ili ako je zadnji dan postojece rez.
     return (
       !this.occupiedDates.some(d => d.getTime() === normalizedDate.getTime()) ||
       isLastDayOfReservation
@@ -234,14 +234,13 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
     const isFirstDayOfReservation = this.occupiedDates.some((d, index, array) => {
       const previousDay = new Date(d);
-      previousDay.setDate(previousDay.getDate() - 1); // prethodni dan
+      previousDay.setDate(previousDay.getDate() - 1);
       return (
         d.getTime() === normalizedDate.getTime() &&
-        !array.some(occupiedDate => occupiedDate.getTime() === previousDay.getTime()) // prethodni slobodan
+        !array.some(occupiedDate => occupiedDate.getTime() === previousDay.getTime())
       );
     });
 
-    // dozvoljava dan ako nije zauzer ili ako je prvi dan postojece
     return (
       !this.occupiedDates.some(d => d.getTime() === normalizedDate.getTime()) ||
       isFirstDayOfReservation
@@ -271,21 +270,21 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
     this.minCheckOutDate = normalizedStart;
 
-    // reset endate dtp nakon sto je startdate izabran
     const firstOccupied = this.occupiedDates
       .filter(d => d > normalizedStart)
       .sort((a, b) => a.getTime() - b.getTime())[0];
 
     this.maxCheckOutDate = firstOccupied ?? null;
 
-    // end date ne smije biti prije start date
     if (this.reservationForm.controls['endDate'].value &&
       new Date(this.reservationForm.controls['endDate'].value) < normalizedStart) {
-      this.reservationForm.controls['endDate'].setValue(null); // resetuje endate ako je manji od start
+      this.reservationForm.controls['endDate'].setValue(null);
     }
   }
   cancelConfirmation() {
     this.confirmMode = false;
+    this.modalStep = 1;
+    this.paymentMethod = 'cash';
     this.showPaymentForm = false;
     this.pendingStartDate = null;
     this.pendingEndDate = null;
@@ -295,8 +294,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
     this.paymentError = null;
     this.paymentIntentClientSecret = null;
     this.paymentIntentId = null;
-    
-   
+    this.stripe = null;
     if (this.cardElement) {
       this.cardElement.unmount();
       this.cardElement = null;
@@ -304,21 +302,56 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
     this.elements = null;
   }
 
-  togglePaymentForm() {
-    this.showPaymentForm = !this.showPaymentForm;
+  modalNextStep() {
+    this.modalStep = 2;
+    this.paymentMethod = 'cash';
+    this.showPaymentForm = false;
     this.paymentError = null;
-    
-    if (this.showPaymentForm) {
-      
-      setTimeout(() => {
-        this.initializeStripe();
-      }, 100);
+  }
+
+  modalBackStep() {
+    this.modalStep = 1;
+    this.paymentMethod = 'cash';
+    this.showPaymentForm = false;
+    this.paymentError = null;
+    this.paymentIntentClientSecret = null;
+    this.paymentIntentId = null;
+    this.stripe = null;
+    if (this.cardElement) {
+      this.cardElement.unmount();
+      this.cardElement = null;
+    }
+    this.elements = null;
+  }
+
+  setPaymentMethod(method: 'cash' | 'card') {
+    this.paymentMethod = method;
+    this.paymentError = null;
+    if (method === 'card') {
+      this.showPaymentForm = true;
+      setTimeout(() => this.initializeStripe(), 200);
     } else {
-      
+      this.showPaymentForm = false;
       if (this.cardElement) {
         this.cardElement.unmount();
         this.cardElement = null;
       }
+      this.elements = null;
+    }
+  }
+
+  togglePaymentForm() {
+    this.showPaymentForm = !this.showPaymentForm;
+    this.paymentMethod = this.showPaymentForm ? 'card' : 'cash';
+    this.paymentError = null;
+    if (this.showPaymentForm) {
+      setTimeout(() => this.initializeStripe(), 100);
+    } else {
+      if (this.cardElement) {
+        this.cardElement.unmount();
+        this.cardElement = null;
+      }
+      this.elements = null;
     }
   }
 
@@ -387,6 +420,8 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
         this.messageType = 'success';
         this.reservationForm.reset();
         this.confirmMode = false;
+        this.modalStep = 1;
+        this.paymentMethod = 'cash';
         this.showPaymentForm = false;
         this.pendingStartDate = null;
         this.pendingEndDate = null;
@@ -424,8 +459,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   confirmReservation() {
-    
-    if (this.showPaymentForm) {
+    if (this.paymentMethod === 'card' && this.showPaymentForm) {
       this.processPayment();
       return;
     }
@@ -453,6 +487,8 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
         this.messageType = 'success';
         this.reservationForm.reset();
         this.confirmMode = false;
+        this.modalStep = 1;
+        this.paymentMethod = 'cash';
         this.pendingStartDate = null;
         this.pendingEndDate = null;
         this.minCheckOutDate = null;
@@ -492,6 +528,9 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       }
 
       this.confirmMode = true;
+      this.modalStep = 1;
+      this.paymentMethod = 'cash';
+      this.showPaymentForm = false;
       this.pendingStartDate = startDate;
       this.pendingEndDate = endDate;
     }
