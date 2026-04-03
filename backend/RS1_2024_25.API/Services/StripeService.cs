@@ -4,12 +4,14 @@ namespace RS1_2024_25.API.Services
 {
     public class StripeService
     {
-        private readonly IConfiguration _configuration;
+        private readonly Lazy<PaymentIntentService> _paymentIntentService;
+        private readonly Lazy<RefundService> _refundService;
 
-    public StripeService(IConfiguration configuration)
-    {
-        _configuration = configuration;
-    }
+        public StripeService(Lazy<PaymentIntentService> paymentIntentService, Lazy<RefundService> refundService)
+        {
+            _paymentIntentService = paymentIntentService;
+            _refundService = refundService;
+        }
 
         public async Task<PaymentIntent> CreatePaymentIntentAsync(
             long amount,
@@ -17,13 +19,6 @@ namespace RS1_2024_25.API.Services
             string? description = null,
             Dictionary<string, string>? metadata = null)
         {
-            
-            var apiKey = _configuration["Stripe:SecretKey"];
-            if (!string.IsNullOrEmpty(apiKey) && !apiKey.Contains("YourTestKeyHere"))
-            {
-                StripeConfiguration.ApiKey = apiKey;
-            }
-
             var options = new PaymentIntentCreateOptions
             {
                 Amount = amount,
@@ -36,8 +31,7 @@ namespace RS1_2024_25.API.Services
                 },
             };
 
-            var service = new PaymentIntentService();
-            return await service.CreateAsync(options);
+            return await _paymentIntentService.Value.CreateAsync(options);
         }
 
         public async Task<PaymentIntent> ConfirmPaymentIntentAsync(string paymentIntentId, string paymentMethodId)
@@ -47,19 +41,16 @@ namespace RS1_2024_25.API.Services
                 PaymentMethod = paymentMethodId,
             };
 
-            var service = new PaymentIntentService();
-            return await service.ConfirmAsync(paymentIntentId, options);
+            return await _paymentIntentService.Value.ConfirmAsync(paymentIntentId, options);
         }
 
         public async Task<PaymentIntent> GetPaymentIntentAsync(string paymentIntentId)
         {
-            var service = new PaymentIntentService();
-            return await service.GetAsync(paymentIntentId);
+            return await _paymentIntentService.Value.GetAsync(paymentIntentId);
         }
 
         public async Task<Refund> RefundPaymentIntentAsync(string paymentIntentId, string? reason = null)
         {
-            var service = new RefundService();
             var options = new RefundCreateOptions
             {
                 PaymentIntent = paymentIntentId,
@@ -69,7 +60,7 @@ namespace RS1_2024_25.API.Services
                     : new Dictionary<string, string> { ["reason_details"] = reason }
             };
 
-            return await service.CreateAsync(options);
+            return await _refundService.Value.CreateAsync(options);
         }
     }
 }

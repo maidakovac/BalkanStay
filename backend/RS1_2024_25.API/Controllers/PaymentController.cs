@@ -55,7 +55,7 @@ namespace RS1_2024_25.API.Controllers
                 }
 
                 var stripeApiKey = _configuration["Stripe:SecretKey"];
-                if (string.IsNullOrEmpty(stripeApiKey) || stripeApiKey.Contains("YourTestKeyHere"))
+                if (string.IsNullOrWhiteSpace(stripeApiKey) || stripeApiKey.Contains("YourTestKeyHere"))
                 {
                     return BadRequest(new { error = "Stripe API key is not configured. Please add your Stripe secret key to appsettings.json." });
                 }
@@ -110,7 +110,7 @@ namespace RS1_2024_25.API.Controllers
                 await _dbContext.SaveChangesAsync(cancellationToken);
 
                 var publishableKey = _configuration["Stripe:PublishableKey"];
-                if (string.IsNullOrEmpty(publishableKey))
+                if (string.IsNullOrWhiteSpace(publishableKey))
                 {
                     return BadRequest(new { error = "Stripe publishable key is not configured." });
                 }

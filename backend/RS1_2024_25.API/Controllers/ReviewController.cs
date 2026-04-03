@@ -16,12 +16,14 @@ namespace RS1_2024_25.API.Controllers
     {
         private readonly ApplicationDbContext _DbContext;
         private readonly MyAuthService _authService;
+        private readonly IApartmentCacheInvalidationService _apartmentCacheInvalidationService;
 
 
-        public ReviewController(ApplicationDbContext _DbContext, MyAuthService authService)
+        public ReviewController(ApplicationDbContext _DbContext, MyAuthService authService, IApartmentCacheInvalidationService apartmentCacheInvalidationService)
         {
             this._DbContext = _DbContext;
             _authService = authService;
+            _apartmentCacheInvalidationService = apartmentCacheInvalidationService;
         }
 
 
@@ -83,7 +85,7 @@ namespace RS1_2024_25.API.Controllers
         [HttpDelete("{ReviewID}")]
         [MyAuthorization(isAdmin: false, isOwner: false)]
 
-        public ActionResult Delete(int ReviewID)
+        public async Task<ActionResult> Delete(int ReviewID)
         {
             var review = _DbContext.Reviews.Find(ReviewID);
             var authInfo = _authService.GetAuthInfo();
@@ -98,8 +100,10 @@ namespace RS1_2024_25.API.Controllers
                 return Forbid();
             }
 
+            var apartmentId = review.ApartmentId;
             _DbContext.Reviews.Remove(review);
             _DbContext.SaveChanges();
+            await _apartmentCacheInvalidationService.InvalidateApartmentAsync(apartmentId);
 
             return Ok();
         }
@@ -110,7 +114,7 @@ namespace RS1_2024_25.API.Controllers
         [HttpPost] /// INSERT
         [MyAuthorization(isAdmin: false, isOwner: false)]
 
-        public ActionResult Insert(ReviewInsertVM x)
+        public async Task<ActionResult> Insert(ReviewInsertVM x)
         {
             var authInfo = _authService.GetAuthInfo();
 
@@ -124,6 +128,7 @@ namespace RS1_2024_25.API.Controllers
 
             _DbContext.Reviews.Add(newReview);
             _DbContext.SaveChanges();
+            await _apartmentCacheInvalidationService.InvalidateApartmentAsync(newReview.ApartmentId);
 
 
             return Ok(newReview);
@@ -135,7 +140,7 @@ namespace RS1_2024_25.API.Controllers
         [HttpPut] ///UPDATE
         [MyAuthorization(isAdmin: false, isOwner: false)]
 
-        public ActionResult Update(ReviewUpdateVM x)
+        public async Task<ActionResult> Update(ReviewUpdateVM x)
         {
             var updatedReview = _DbContext.Reviews.Find(x.ReviewID);
             var authInfo = _authService.GetAuthInfo();
@@ -150,12 +155,18 @@ namespace RS1_2024_25.API.Controllers
                 return Forbid();
             }
 
+            var previousApartmentId = updatedReview.ApartmentId;
             updatedReview.ApartmentId = x.ApartmentId;
             updatedReview.Rating = x.Rating;
             updatedReview.Comment = x.Comment;
 
             _DbContext.Reviews.Update(updatedReview);
             _DbContext.SaveChanges();
+            await _apartmentCacheInvalidationService.InvalidateApartmentAsync(previousApartmentId);
+            if (previousApartmentId != updatedReview.ApartmentId)
+            {
+                await _apartmentCacheInvalidationService.InvalidateApartmentAsync(updatedReview.ApartmentId);
+            }
 
             return Ok(updatedReview);
         }

@@ -1,6 +1,8 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
 using RS1_2024_25.API.Controllers;
 using RS1_2024_25.API.Data;
@@ -46,7 +48,9 @@ public class ReservationControllerTests
             new HttpContextAccessor { HttpContext = httpContext },
             new MyTokenGenerator());
 
-        return new ReservationController(context, authService);
+        var cacheInvalidationService = new ApartmentCacheInvalidationService(new RedisCacheService(new MemoryDistributedCache(new Microsoft.Extensions.Options.OptionsWrapper<MemoryDistributedCacheOptions>(new MemoryDistributedCacheOptions())), new Microsoft.Extensions.Logging.Abstractions.NullLogger<RedisCacheService>()));
+
+        return new ReservationController(context, authService, cacheInvalidationService);
     }
 
     private static User CreateUser(int accountId)
@@ -127,7 +131,7 @@ public class ReservationControllerTests
     }
 
     [Fact]
-    public void Insert_When_EndDate_Is_Before_Or_Equal_StartDate_Returns_BadRequest()
+    public async Task Insert_When_EndDate_Is_Before_Or_Equal_StartDate_Returns_BadRequest()
     {
         using var context = CreateContext();
         var authenticatedUser = CreateUser(1001);
@@ -146,7 +150,7 @@ public class ReservationControllerTests
             Status = true
         };
 
-        var result = controller.Insert(request);
+        var result = await controller.Insert(request);
 
         result.Should().BeOfType<BadRequestObjectResult>();
         var badRequest = (BadRequestObjectResult)result;
@@ -154,7 +158,7 @@ public class ReservationControllerTests
     }
 
     [Fact]
-    public void Insert_When_StartDate_Is_In_The_Past_Returns_BadRequest()
+    public async Task Insert_When_StartDate_Is_In_The_Past_Returns_BadRequest()
     {
         using var context = CreateContext();
         var authenticatedUser = CreateUser(1001);
@@ -173,7 +177,7 @@ public class ReservationControllerTests
             Status = true
         };
 
-        var result = controller.Insert(request);
+        var result = await controller.Insert(request);
 
         result.Should().BeOfType<BadRequestObjectResult>();
         var badRequest = (BadRequestObjectResult)result;
@@ -181,7 +185,7 @@ public class ReservationControllerTests
     }
 
     [Fact]
-    public void Insert_When_Valid_Request_Returns_Ok_And_Adds_Reservation_For_Authenticated_User()
+    public async Task Insert_When_Valid_Request_Returns_Ok_And_Adds_Reservation_For_Authenticated_User()
     {
         using var context = CreateContext();
         var authenticatedUser = CreateUser(1001);
@@ -200,7 +204,7 @@ public class ReservationControllerTests
             Status = true
         };
 
-        var result = controller.Insert(request);
+        var result = await controller.Insert(request);
 
         result.Should().BeOfType<OkObjectResult>();
         var okResult = (OkObjectResult)result;

@@ -4,6 +4,7 @@ using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Helper;
 using RS1_2024_25.API.Helper.Auth;
 using RS1_2024_25.API.Services;
+using Stripe;
 
 var config = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json", false)
@@ -11,7 +12,11 @@ var config = new ConfigurationBuilder()
     .Build();
 
 // Configure Stripe
-Stripe.StripeConfiguration.ApiKey = config["Stripe:SecretKey"];
+var stripeSecretKey = config["Stripe:SecretKey"];
+if (!string.IsNullOrWhiteSpace(stripeSecretKey))
+{
+    Stripe.StripeConfiguration.ApiKey = stripeSecretKey;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,6 +57,33 @@ builder.Services.AddScoped<TwoFactorAuthService>();
 builder.Services.AddScoped<MyAuthService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<IRedisCacheService, RedisCacheService>();
+builder.Services.AddScoped<IApartmentCacheInvalidationService, ApartmentCacheInvalidationService>();
+builder.Services.AddScoped<PaymentIntentService>(provider =>
+{
+    var configuration = provider.GetRequiredService<IConfiguration>();
+    var apiKey = configuration["Stripe:SecretKey"];
+    if (string.IsNullOrWhiteSpace(apiKey) || apiKey.Contains("YourTestKeyHere"))
+    {
+        throw new InvalidOperationException("Stripe API key is not configured.");
+    }
+
+    return new PaymentIntentService(new StripeClient(apiKey));
+});
+builder.Services.AddScoped<RefundService>(provider =>
+{
+    var configuration = provider.GetRequiredService<IConfiguration>();
+    var apiKey = configuration["Stripe:SecretKey"];
+    if (string.IsNullOrWhiteSpace(apiKey) || apiKey.Contains("YourTestKeyHere"))
+    {
+        throw new InvalidOperationException("Stripe API key is not configured.");
+    }
+
+    return new RefundService(new StripeClient(apiKey));
+});
+builder.Services.AddScoped(provider =>
+    new Lazy<PaymentIntentService>(() => provider.GetRequiredService<PaymentIntentService>()));
+builder.Services.AddScoped(provider =>
+    new Lazy<RefundService>(() => provider.GetRequiredService<RefundService>()));
 builder.Services.AddScoped<StripeService>();
 builder.Services.AddScoped<ReservationCheckoutService>();
 builder.Services.AddTransient<MyTokenGenerator>();

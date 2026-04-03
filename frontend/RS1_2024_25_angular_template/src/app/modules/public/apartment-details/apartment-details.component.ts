@@ -42,7 +42,6 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
       if (id && !isNaN(+id)) {
@@ -50,22 +49,6 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
         console.log("Apartment ID:", this.apartmentId);
         this.getApartmentDetails();
         this.loadReviews();
-      } else {
-        console.error('Invalid apartment ID');
-        this.errorMessage = 'Invalid apartment ID';
-      }
-    });
-
-
-    this.loadReviews();
-    this.apartmentId = Number(this.route.snapshot.paramMap.get('id'));
-    console.log("Apartment ID:", this.apartmentId);
-
-    this.route.paramMap.subscribe(params => {
-      const id = params.get('id');
-      if (id && !isNaN(+id)) {
-        this.apartmentId = +id;
-        this.getApartmentDetails();
       } else {
         console.error('Invalid apartment ID');
         this.errorMessage = 'Invalid apartment ID';

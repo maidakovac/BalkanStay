@@ -17,12 +17,14 @@ namespace RS1_2024_25.API.Controllers
     {
         private readonly ApplicationDbContext _DbContext;
         private readonly MyAuthService _authService;
+        private readonly IApartmentCacheInvalidationService _apartmentCacheInvalidationService;
 
 
-        public ReservationController(ApplicationDbContext _DbContext, MyAuthService authService)
+        public ReservationController(ApplicationDbContext _DbContext, MyAuthService authService, IApartmentCacheInvalidationService apartmentCacheInvalidationService)
         {
             this._DbContext = _DbContext;
             _authService = authService;
+            _apartmentCacheInvalidationService = apartmentCacheInvalidationService;
         }
 
         private IQueryable<Reservation> CreateReservationScopeQuery(MyAuthInfo authInfo)
@@ -157,57 +159,23 @@ namespace RS1_2024_25.API.Controllers
                 query = query.Where(r => r.Account != null && r.Account.LastName != null && r.Account.LastName.Contains(request.FilterLastName));
             }
             
-            var reservationsList = await query.ToListAsync(cancellationToken);
-            
-            var projectedList = reservationsList.Select(r => 
+            var projectedQuery = query.Select(r => new ReservationDTO
             {
-                var apartmentName = string.Empty;
-                var cityName = string.Empty;
-                
-                if (r.Apartment != null)
-                {
-                    apartmentName = r.Apartment.Name ?? string.Empty;
-                    
-                    if (r.Apartment.City != null)
-                    {
-                        cityName = r.Apartment.City.Name ?? string.Empty;
-                    }
-                }
+                ReservationID = r.ReservationID,
+                AccountID = r.AccountID,
+                ApartmentId = r.ApartmentId,
+                StartDate = r.StartDate,
+                EndDate = r.EndDate,
+                Status = r.Status,
+                Username = r.Account != null ? r.Account.Username : string.Empty,
+                Email = r.Account != null ? r.Account.Email : string.Empty,
+                FirstName = r.Account != null ? r.Account.FirstName : string.Empty,
+                LastName = r.Account != null ? r.Account.LastName : string.Empty,
+                ApartmentName = r.Apartment != null ? r.Apartment.Name ?? string.Empty : string.Empty,
+                CityName = r.Apartment != null && r.Apartment.City != null ? r.Apartment.City.Name ?? string.Empty : string.Empty
+            });
 
-                return new ReservationDTO
-                {
-                    ReservationID = r.ReservationID,
-                    AccountID = r.AccountID,
-                    ApartmentId = r.ApartmentId,
-                    StartDate = r.StartDate,
-                    EndDate = r.EndDate,
-                    Status = r.Status,
-                    Username = r.Account != null ? r.Account.Username : string.Empty,
-                    Email = r.Account != null ? r.Account.Email : string.Empty,
-                    FirstName = r.Account != null ? r.Account.FirstName : string.Empty,
-                    LastName = r.Account != null ? r.Account.LastName : string.Empty,
-                    ApartmentName = apartmentName,
-                    CityName = cityName
-                };
-            }).ToList();
-
-            // kreiranje paginiranog odgovora
-            var totalCount = projectedList.Count;
-            var pageNumber = request.PageNumber;
-            var pageSize = request.PageSize;
-            var items = projectedList
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
-                .ToArray();
-
-            var result = new MyPagedList<ReservationDTO>
-            {
-                DataItems = items,
-                TotalCount = totalCount,
-                CurrentPage = pageNumber,
-                PageSize = pageSize,
-                TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
-            };
+            var result = await MyPagedList<ReservationDTO>.CreateAsync(projectedQuery, request, cancellationToken);
 
             return Ok(result);
         }
@@ -291,7 +259,7 @@ namespace RS1_2024_25.API.Controllers
         [HttpDelete("{ReservationID}")]
         [MyAuthorization(isAdmin: false, isOwner: false)]
 
-        public ActionResult Delete(int ReservationID)
+        public async Task<ActionResult> Delete(int ReservationID)
         {
             var reservation = _DbContext.Reservations.Find(ReservationID);
             var authInfo = _authService.GetAuthInfo();
@@ -306,8 +274,10 @@ namespace RS1_2024_25.API.Controllers
                 return Forbid();
             }
 
+            var apartmentId = reservation.ApartmentId;
             _DbContext.Reservations.Remove(reservation);
             _DbContext.SaveChanges();
+            await _apartmentCacheInvalidationService.InvalidateApartmentAsync(apartmentId);
 
             return Ok();
         }
@@ -317,7 +287,7 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpPost]
         [MyAuthorization(isAdmin: false, isOwner: false)]
-        public ActionResult Insert(ReservationInsertVM x)
+        public async Task<ActionResult> Insert(ReservationInsertVM x)
         {
             var authInfo = _authService.GetAuthInfo();
 
@@ -365,6 +335,7 @@ namespace RS1_2024_25.API.Controllers
 
             _DbContext.Reservations.Add(newReservation);
             _DbContext.SaveChanges();
+            await _apartmentCacheInvalidationService.InvalidateApartmentAsync(newReservation.ApartmentId);
 
             return Ok(newReservation);
         }
@@ -374,7 +345,7 @@ namespace RS1_2024_25.API.Controllers
         [Route("/Reservation/Update")]
         [HttpPut]
         [MyAuthorization(isAdmin: false, isOwner: false)]
-        public ActionResult Update(ReservationUpdateVM x)
+        public async Task<ActionResult> Update(ReservationUpdateVM x)
         {
             var authInfo = _authService.GetAuthInfo();
 
@@ -421,6 +392,7 @@ namespace RS1_2024_25.API.Controllers
             {
                 return BadRequest("ApartmentId does not exist");
             }
+            var previousApartmentId = updatedReservation.ApartmentId;
             updatedReservation.ApartmentId = x.ApartmentId;
             updatedReservation.StartDate = x.StartDate;
             updatedReservation.EndDate = x.EndDate;
@@ -428,6 +400,11 @@ namespace RS1_2024_25.API.Controllers
 
             _DbContext.Reservations.Update(updatedReservation);
             _DbContext.SaveChanges();
+            await _apartmentCacheInvalidationService.InvalidateApartmentAsync(previousApartmentId);
+            if (previousApartmentId != updatedReservation.ApartmentId)
+            {
+                await _apartmentCacheInvalidationService.InvalidateApartmentAsync(updatedReservation.ApartmentId);
+            }
 
             return Ok(updatedReservation);
         }
@@ -449,7 +426,7 @@ namespace RS1_2024_25.API.Controllers
         [Route("/Reservation/Cancel")]
         [HttpPut]
         [MyAuthorization(isAdmin: false, isOwner: false)]
-        public ActionResult Cancel([FromQuery] int ReservationID)
+        public async Task<ActionResult> Cancel([FromQuery] int ReservationID)
         {
             var authInfo = _authService.GetAuthInfo();
             var reservation = _DbContext.Reservations.Find(ReservationID);
@@ -461,6 +438,7 @@ namespace RS1_2024_25.API.Controllers
 
             reservation.Status = false;
             _DbContext.SaveChanges();
+            await _apartmentCacheInvalidationService.InvalidateApartmentAsync(reservation.ApartmentId);
 
             return Ok(new { message = "Reservation cancelled." });
         }
