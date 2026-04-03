@@ -25,16 +25,31 @@ namespace RS1_2024_25.API.Controllers
             _authService = authService;
         }
 
-
-
-        [HttpGet]
-        public ActionResult<List<ReservationDTO>> Get()
+        private IQueryable<Reservation> CreateReservationScopeQuery(MyAuthInfo authInfo)
         {
-            var reservationsData = _DbContext.Reservations
+            var query = _DbContext.Reservations
                 .Include(r => r.Account)
                 .Include(r => r.Apartment)
                     .ThenInclude(a => a.City)
                 .AsSplitQuery()
+                .AsQueryable();
+
+            if (!authInfo.IsAdmin)
+            {
+                query = query.Where(r => r.AccountID == authInfo.UserId);
+            }
+
+            return query;
+        }
+
+
+
+        [MyAuthorization(isAdmin: false, isOwner: false)]
+        [HttpGet]
+        public ActionResult<List<ReservationDTO>> Get()
+        {
+            var authInfo = _authService.GetAuthInfo();
+            var reservationsData = CreateReservationScopeQuery(authInfo)
                 .ToList();
 
             var reservations = reservationsData.Select(r =>
@@ -76,16 +91,13 @@ namespace RS1_2024_25.API.Controllers
         }
 
         [HttpGet("paged")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
         public async Task<ActionResult<MyPagedList<ReservationDTO>>> GetPaged([FromQuery] ReservationFilterRequest request, CancellationToken cancellationToken = default)
         {
-            var query = _DbContext.Reservations
-                .Include(r => r.Account)
-                .Include(r => r.Apartment)
-                    .ThenInclude(a => a.City)
-                .AsSplitQuery()
-                .AsQueryable();
+            var authInfo = _authService.GetAuthInfo();
+            var query = CreateReservationScopeQuery(authInfo);
 
-            if (request.FilterAccountID.HasValue)
+            if (authInfo.IsAdmin && request.FilterAccountID.HasValue)
             {
                 query = query.Where(r => r.AccountID == request.FilterAccountID.Value);
             }
@@ -252,8 +264,10 @@ namespace RS1_2024_25.API.Controllers
         }
 
         [HttpGet("{ReservationID}")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
         public ActionResult<Reservation> GetById(int ReservationID)
         {
+            var authInfo = _authService.GetAuthInfo();
             var reservations = _DbContext.Reservations
                                 .Include(x => x.Apartment)
                                 .FirstOrDefault(a => a.ReservationID == ReservationID);
@@ -261,6 +275,11 @@ namespace RS1_2024_25.API.Controllers
             if (reservations == null)
             {
                 return BadRequest();
+            }
+
+            if (!authInfo.IsAdmin && reservations.AccountID != authInfo.UserId)
+            {
+                return Forbid();
             }
 
             return Ok(reservations);

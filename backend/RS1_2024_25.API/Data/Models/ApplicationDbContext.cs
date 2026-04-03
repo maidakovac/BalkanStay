@@ -65,6 +65,14 @@ namespace RS1_2024_25.API.Data
                 .IsUnique()
                 .HasFilter("[PaymentIntentId] IS NOT NULL");
 
+            modelBuilder.Entity<Apartment>()
+                .Property(x => x.PricePerNight)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<ReservationCheckoutSession>()
+                .Property(x => x.PricePerNight)
+                .HasPrecision(18, 2);
+
             ApplicationDbContextSeed.Seed(modelBuilder);
 
             // Dodatne konfiguracije

@@ -1,7 +1,7 @@
 <div *ngIf="apartment">
-  <h2 class="name">{{ apartment?.name }}</h2>
-  <p class="adress">{{ apartment?.adress }}</p>
-  <p class="country">{{ apartment?.countryName }}</p>
+  <h2 class="name">{{ apartment.name }}</h2>
+  <p class="adress">{{ apartment.adress }}</p>
+  <p class="country">{{ apartment.countryName }}</p>
 
   <div class="container-main">
 
@@ -34,10 +34,10 @@
     </div>
   </div>
 
-  <p class="description">{{ apartment?.description }}</p>
+  <p class="description">{{ apartment.description }}</p>
 
   <div class="price-container">
-    <p class="price">{{ apartment?.pricePerNight }} € {{ 'APARTMENT_DETAILS.PER_NIGHT' | translate }}</p>
+    <p class="price">{{ apartment.pricePerNight }} € {{ 'APARTMENT_DETAILS.PER_NIGHT' | translate }}</p>
   </div>
 
   <div class="apartment-details-container">

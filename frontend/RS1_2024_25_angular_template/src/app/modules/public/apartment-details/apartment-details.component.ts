@@ -292,7 +292,6 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
 
           
           const hasStayed = reservations.some(res =>
-            res.accountID === userId &&
             res.apartmentId === this.apartmentId &&
             res.status === true &&
             new Date(res.endDate) < today

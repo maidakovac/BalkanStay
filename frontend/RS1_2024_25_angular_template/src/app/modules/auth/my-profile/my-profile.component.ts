@@ -379,10 +379,10 @@ export class MyProfileComponent implements OnInit {
     if (authToken) {
       try {
         const parsedToken = JSON.parse(authToken);
-        const userId = parsedToken.myAuthInfo.userId;
         const token = parsedToken.token;
+        const userId = parsedToken.myAuthInfo?.userId;
 
-        if (!token) {
+        if (!token || !userId) {
           this.errorMessage = 'Authentication token not found';
           this.isLoading = false;
           return;
@@ -543,7 +543,6 @@ export class MyProfileComponent implements OnInit {
           next: (reservations) => {
             const today = new Date();
             const upcomingReservations = reservations.filter(res =>
-              res.accountID === userId &&
               new Date(res.startDate) >= today &&
               res.status
             );
@@ -594,7 +593,6 @@ export class MyProfileComponent implements OnInit {
     if (authToken) {
       try {
         const parsedToken = JSON.parse(authToken);
-        const userId = parsedToken.myAuthInfo.userId;
         const token = parsedToken.token;
 
         this.http.get<Reservation[]>(`${this.apiUrl}/Reservation/Get`, {
@@ -603,7 +601,6 @@ export class MyProfileComponent implements OnInit {
           next: (reservations) => {
             const today = new Date();
             const pastReservations = reservations.filter(res =>
-              res.accountID === userId &&
               new Date(res.endDate) < today &&
               res.status
             );
@@ -673,14 +670,13 @@ export class MyProfileComponent implements OnInit {
     if (authToken) {
       try {
         const parsedToken = JSON.parse(authToken);
-        const userId = parsedToken.myAuthInfo.userId;
         const token = parsedToken.token;
 
         this.http.get<Reservation[]>(`${this.apiUrl}/Reservation/Get`, {
           headers: { 'my-auth-token': token }
         }).subscribe({
           next: (reservations) => {
-            const userReservations = reservations.filter(res => res.accountID === userId);
+            const userReservations = reservations;
             let totalSpent = 0;
             let upcomingPayments = 0;
             const payments: Payment[] = [];

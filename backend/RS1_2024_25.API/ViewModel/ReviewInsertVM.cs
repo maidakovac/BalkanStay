@@ -1,5 +1,6 @@
 ﻿using RS1_2024_25.API.Data.Models.Auth;
 using RS1_2024_25.API.Data;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RS1_2024_25.API.ViewModel
@@ -10,7 +11,8 @@ namespace RS1_2024_25.API.ViewModel
       
         public int AccountID { get; set; }     
 
-        public string Rating { get; set; }
+        [Range(1, 5)]
+        public int Rating { get; set; }
         public string Comment { get; set; }
     }
 }

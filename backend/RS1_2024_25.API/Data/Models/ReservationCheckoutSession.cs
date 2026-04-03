@@ -24,7 +24,7 @@ namespace RS1_2024_25.API.Data.Models
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public int Nights { get; set; }
-        public int PricePerNight { get; set; }
+        public decimal PricePerNight { get; set; }
         public long TotalAmountInCents { get; set; }
 
         [MaxLength(8)]

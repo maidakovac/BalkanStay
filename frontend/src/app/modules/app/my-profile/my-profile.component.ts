@@ -123,7 +123,6 @@ export class MyProfileComponent implements OnInit {
     const authToken = localStorage.getItem('my-auth-token');
     if (authToken) {
       const parsedToken = JSON.parse(authToken);
-      const userId = parsedToken.myAuthInfo.userId;
       
       this.http.get<Reservation[]>(`${this.apiUrl}/Reservation/Get`, {
         headers: {
@@ -131,7 +130,7 @@ export class MyProfileComponent implements OnInit {
         }
       }).subscribe({
         next: (reservations) => {
-          this.bookings = reservations.filter(res => res.accountID === userId);
+          this.bookings = reservations;
         },
         error: (error) => {
           console.error('Error loading bookings:', error);
@@ -145,7 +144,6 @@ export class MyProfileComponent implements OnInit {
     const authToken = localStorage.getItem('my-auth-token');
     if (authToken) {
       const parsedToken = JSON.parse(authToken);
-      const userId = parsedToken.myAuthInfo.userId;
       
       this.http.get<Reservation[]>(`${this.apiUrl}/Reservation/Get`, {
         headers: {
@@ -153,7 +151,7 @@ export class MyProfileComponent implements OnInit {
         }
       }).subscribe({
         next: (reservations) => {
-          const userReservations = reservations.filter(res => res.accountID === userId);
+          const userReservations = reservations;
           
           userReservations.forEach(reservation => {
             this.http.get<any>(`${this.apiUrl}/Apartment/GetById/${reservation.apartmentId}`, {

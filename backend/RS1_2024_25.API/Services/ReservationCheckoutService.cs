@@ -64,14 +64,15 @@ namespace RS1_2024_25.API.Services
             }
         }
 
-        public static long CalculateTotalAmountInCents(int pricePerNight, int nights)
+        public static long CalculateTotalAmountInCents(decimal pricePerNight, int nights)
         {
             if (pricePerNight <= 0)
             {
                 throw new InvalidOperationException("Apartment price is invalid.");
             }
 
-            return pricePerNight * nights * 100L;
+            var totalAmountInCents = decimal.Round(pricePerNight * nights * 100m, 0, MidpointRounding.AwayFromZero);
+            return decimal.ToInt64(totalAmountInCents);
         }
     }
 }
