@@ -15,6 +15,12 @@ const routes: Routes = [
     loadChildren: () => import('./modules/admin/admin.module').then(m => m.AdminModule)
   },
   {
+    path: 'owner',
+    canActivate: [AuthGuard],
+    data: { isOwner: true },
+    loadChildren: () => import('./modules/owner/owner.module').then(m => m.OwnerModule)
+  },
+  {
     path: 'public',
     loadChildren: () => import('./modules/public/public.module').then(m => m.PublicModule)
   },

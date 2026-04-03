@@ -21,7 +21,7 @@ export class ReservationService {
   }
 
   cancelReservation(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/Cancel/${id}`);
+    return this.http.put<void>(`${this.apiUrl}/Cancel?ReservationID=${id}`, null);
   }
 
   getOccupiedDates(apartmentId: number): Observable<{ startDate: Date, endDate: Date }[]> {
@@ -41,4 +41,3 @@ export class ReservationService {
 
 
 }
-
