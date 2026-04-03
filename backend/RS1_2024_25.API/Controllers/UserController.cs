@@ -9,6 +9,7 @@ using System.IO;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
+using RS1_2024_25.API.Services;
 
 namespace RS1_2024_25.API.Controllers
 {
@@ -17,10 +18,12 @@ namespace RS1_2024_25.API.Controllers
     public class UserController : Controller
     {
         private readonly ApplicationDbContext _DbContext;
+        private readonly MyAuthService _authService;
 
-        public UserController(ApplicationDbContext dbContext)
+        public UserController(ApplicationDbContext dbContext, MyAuthService authService)
         {
             _DbContext = dbContext;
+            _authService = authService;
         }
 
         [HttpGet("Get")]
@@ -66,12 +69,17 @@ namespace RS1_2024_25.API.Controllers
         }
 
         [HttpDelete("{AccountId}")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
         public ActionResult Delete(int AccountId)
         {
             var user = _DbContext.Users.Find(AccountId);
+            var authInfo = _authService.GetAuthInfo();
 
             if (user == null)
                 return BadRequest();
+
+            if (!authInfo.IsAdmin && authInfo.UserId != AccountId)
+                return Forbid();
 
             _DbContext.Users.Remove(user);
             _DbContext.SaveChanges();
@@ -80,6 +88,7 @@ namespace RS1_2024_25.API.Controllers
         }
 
         [HttpPost("Insert")]
+        [MyAuthorization(isAdmin: true, isOwner: false)]
         public ActionResult Insert(UserInsertVM userVM)
         {
             var newUser = new User
@@ -117,12 +126,18 @@ namespace RS1_2024_25.API.Controllers
         }
 
         [HttpPut("Update")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
         public ActionResult Update(UserUpdateVM userVM)
         {
-            var user = _DbContext.Users.Find(userVM.AccountID);
+            var authInfo = _authService.GetAuthInfo();
+            var targetAccountId = authInfo.IsAdmin ? userVM.AccountID : authInfo.UserId;
+            var user = _DbContext.Users.Find(targetAccountId);
 
             if (user == null)
                 return BadRequest();
+
+            if (!authInfo.IsAdmin && authInfo.UserId != targetAccountId)
+                return Forbid();
 
             user.Username = userVM.Username;
             user.Email = userVM.Email;
@@ -161,19 +176,18 @@ namespace RS1_2024_25.API.Controllers
 
         [HttpPost("UploadProfileImage")]
         [Consumes("multipart/form-data")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
         public async Task<IActionResult> UploadProfileImage(
-            [FromForm] IFormFile file,
-            [FromHeader(Name = "Authorization")] string token)
+            [FromForm] IFormFile file)
         {
             try
             {
+                var authInfo = _authService.GetAuthInfo();
+
                 if (file == null || file.Length == 0)
                     return BadRequest("No file uploaded");
 
-                if (token != "wwEeX99icG")
-                    return BadRequest("Invalid token");
-
-                int userId = 12;
+                int userId = authInfo.UserId;
 
                 var user = await _DbContext.Users
                     .Include(u => u.UserImages)

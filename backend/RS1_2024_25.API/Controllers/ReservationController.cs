@@ -6,6 +6,7 @@ using RS1_2024_25.API.Data.Models.Auth;
 using RS1_2024_25.API.DataTransferObjects;
 using RS1_2024_25.API.ViewModel;
 using RS1_2024_25.API.Helper;
+using RS1_2024_25.API.Services;
 using System.Net.NetworkInformation;
 
 namespace RS1_2024_25.API.Controllers
@@ -15,11 +16,13 @@ namespace RS1_2024_25.API.Controllers
     public class ReservationController : ControllerBase
     {
         private readonly ApplicationDbContext _DbContext;
+        private readonly MyAuthService _authService;
 
 
-        public ReservationController(ApplicationDbContext _DbContext)
+        public ReservationController(ApplicationDbContext _DbContext, MyAuthService authService)
         {
             this._DbContext = _DbContext;
+            _authService = authService;
         }
 
 
@@ -214,11 +217,15 @@ namespace RS1_2024_25.API.Controllers
         }
 
         [HttpGet("{AccountID}")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
       
         public ActionResult<object> GetFilterOptions(int accountId)
         {
+            var authInfo = _authService.GetAuthInfo();
+            var effectiveAccountId = authInfo.UserId;
+
             var reservations = _DbContext.Reservations
-                .Where(r => r.AccountID == accountId)
+                .Where(r => r.AccountID == effectiveAccountId)
                 .Include(r => r.Apartment)
                     .ThenInclude(a => a.City)
                 .ToList();
@@ -249,7 +256,7 @@ namespace RS1_2024_25.API.Controllers
         {
             var reservations = _DbContext.Reservations
                                 .Include(x => x.Apartment)
-                                .FirstOrDefault(a => ReservationID == ReservationID);
+                                .FirstOrDefault(a => a.ReservationID == ReservationID);
 
             if (reservations == null)
             {
@@ -263,14 +270,21 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpDelete("{ReservationID}")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public ActionResult Delete(int ReservationID)
         {
             var reservation = _DbContext.Reservations.Find(ReservationID);
+            var authInfo = _authService.GetAuthInfo();
 
             if (reservation == null)
             {
                 return BadRequest();
+            }
+
+            if (!authInfo.IsAdmin && reservation.AccountID != authInfo.UserId)
+            {
+                return Forbid();
             }
 
             _DbContext.Reservations.Remove(reservation);
@@ -283,8 +297,11 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpPost]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
         public ActionResult Insert(ReservationInsertVM x)
         {
+            var authInfo = _authService.GetAuthInfo();
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -310,7 +327,7 @@ namespace RS1_2024_25.API.Controllers
             }
 
             // Provjera da AccountID postoji
-            if (!_DbContext.Accounts.Any(a => a.AccountID == x.AccountID))
+            if (!_DbContext.Accounts.Any(a => a.AccountID == authInfo.UserId))
             {
                 return BadRequest("AccountID does not exist");
             }
@@ -320,7 +337,7 @@ namespace RS1_2024_25.API.Controllers
             }
             var newReservation = new Reservation()
             {
-                AccountID = x.AccountID,
+                AccountID = authInfo.UserId,
                 ApartmentId = x.ApartmentId,
                 StartDate = x.StartDate,
                 EndDate = x.EndDate,
@@ -337,8 +354,11 @@ namespace RS1_2024_25.API.Controllers
 
         [Route("/Reservation/Update")]
         [HttpPut]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
         public ActionResult Update(ReservationUpdateVM x)
         {
+            var authInfo = _authService.GetAuthInfo();
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -348,6 +368,12 @@ namespace RS1_2024_25.API.Controllers
             {
                 return BadRequest("Reservation not found");
             }
+
+            if (!authInfo.IsAdmin && updatedReservation.AccountID != authInfo.UserId)
+            {
+                return Forbid();
+            }
+
             if (x.EndDate <= x.StartDate)
             {
                 return BadRequest("EndDate must be after StartDate");
@@ -366,7 +392,7 @@ namespace RS1_2024_25.API.Controllers
             }
 
             // Provjera da AccountID postoji
-            if (!_DbContext.Accounts.Any(a => a.AccountID == x.AccountID))
+            if (!_DbContext.Accounts.Any(a => a.AccountID == updatedReservation.AccountID))
             {
                 return BadRequest("AccountID does not exist");
             }
@@ -376,7 +402,6 @@ namespace RS1_2024_25.API.Controllers
             {
                 return BadRequest("ApartmentId does not exist");
             }
-            updatedReservation.AccountID = x.AccountID;
             updatedReservation.ApartmentId = x.ApartmentId;
             updatedReservation.StartDate = x.StartDate;
             updatedReservation.EndDate = x.EndDate;
@@ -404,11 +429,16 @@ namespace RS1_2024_25.API.Controllers
 
         [Route("/Reservation/Cancel")]
         [HttpPut]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
         public ActionResult Cancel([FromQuery] int ReservationID)
         {
+            var authInfo = _authService.GetAuthInfo();
             var reservation = _DbContext.Reservations.Find(ReservationID);
             if (reservation == null)
                 return NotFound("Reservation not found");
+
+            if (!authInfo.IsAdmin && reservation.AccountID != authInfo.UserId)
+                return Forbid();
 
             reservation.Status = false;
             _DbContext.SaveChanges();

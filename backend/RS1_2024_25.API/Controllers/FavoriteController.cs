@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.ViewModel;
+using RS1_2024_25.API.Services;
 
 
 namespace RS1_2024_25.API.Controllers
@@ -14,11 +15,13 @@ namespace RS1_2024_25.API.Controllers
     public class FavoriteController : ControllerBase
     {
         private readonly ApplicationDbContext _DbContext;
+        private readonly MyAuthService _authService;
 
 
-        public FavoriteController(ApplicationDbContext _DbContext)
+        public FavoriteController(ApplicationDbContext _DbContext, MyAuthService authService)
         {
             this._DbContext = _DbContext;
+            _authService = authService;
         }
 
 
@@ -51,7 +54,7 @@ namespace RS1_2024_25.API.Controllers
                                         .Include(x => x.Apartment)
                                             .ThenInclude(y => y.City)
                                                 .ThenInclude(z => z.Country)
-                                        .FirstOrDefault(a => FavoriteID == FavoriteID);
+                                        .FirstOrDefault(a => a.FavoriteID == FavoriteID);
 
             if (favorites == null)
             {
@@ -65,14 +68,21 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpDelete("{FavoriteID}")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public ActionResult Delete(int FavoriteID)
         {
             var favorite = _DbContext.Favorites.Find(FavoriteID);
+            var authInfo = _authService.GetAuthInfo();
 
             if (favorite == null)
             {
                 return BadRequest();
+            }
+
+            if (!authInfo.IsAdmin && favorite.AccountID != authInfo.UserId)
+            {
+                return Forbid();
             }
 
             _DbContext.Favorites.Remove(favorite);
@@ -85,12 +95,15 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpPost] /// INSERT
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public ActionResult Insert(FavoriteInsertVM favorite)
         {
+            var authInfo = _authService.GetAuthInfo();
+
             var newFavorite = new Favorite()
             {
-                AccountID = favorite.AccountID,
+                AccountID = authInfo.UserId,
                 ApartmentId =favorite.ApartmentId
             };
 
@@ -105,17 +118,23 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpPut] ///UPDATE
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public ActionResult Update(FavoriteUpdateVM favorite)
         {
             var updatedFavorite = _DbContext.Favorites.Find(favorite.FavoriteID);
+            var authInfo = _authService.GetAuthInfo();
 
             if (updatedFavorite == null)
             {
                 return BadRequest();
             }
 
-            updatedFavorite.AccountID = favorite.AccountID;
+            if (!authInfo.IsAdmin && updatedFavorite.AccountID != authInfo.UserId)
+            {
+                return Forbid();
+            }
+
             updatedFavorite.ApartmentId = favorite.ApartmentId;
 
             _DbContext.Favorites.Update(updatedFavorite);

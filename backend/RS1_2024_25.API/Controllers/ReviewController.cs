@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models.Auth;
 using RS1_2024_25.API.ViewModel;
+using RS1_2024_25.API.Services;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -14,11 +15,13 @@ namespace RS1_2024_25.API.Controllers
     public class ReviewController : ControllerBase
     {
         private readonly ApplicationDbContext _DbContext;
+        private readonly MyAuthService _authService;
 
 
-        public ReviewController(ApplicationDbContext _DbContext)
+        public ReviewController(ApplicationDbContext _DbContext, MyAuthService authService)
         {
             this._DbContext = _DbContext;
+            _authService = authService;
         }
 
 
@@ -78,14 +81,21 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpDelete("{ReviewID}")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public ActionResult Delete(int ReviewID)
         {
             var review = _DbContext.Reviews.Find(ReviewID);
+            var authInfo = _authService.GetAuthInfo();
 
             if (review == null)
             {
                 return BadRequest();
+            }
+
+            if (!authInfo.IsAdmin && review.AccountID != authInfo.UserId)
+            {
+                return Forbid();
             }
 
             _DbContext.Reviews.Remove(review);
@@ -98,13 +108,16 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpPost] /// INSERT
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public ActionResult Insert(ReviewInsertVM x)
         {
+            var authInfo = _authService.GetAuthInfo();
+
             var newReview = new Review()
             {
                 ApartmentId=x.ApartmentId,
-                AccountID = x.AccountID,
+                AccountID = authInfo.UserId,
                 Rating =x.Rating,
                 Comment=x.Comment
             };
@@ -120,18 +133,24 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpPut] ///UPDATE
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public ActionResult Update(ReviewUpdateVM x)
         {
             var updatedReview = _DbContext.Reviews.Find(x.ReviewID);
+            var authInfo = _authService.GetAuthInfo();
 
             if (updatedReview == null)
             {
                 return BadRequest();
             }
 
-            updatedReview.ApartmentId = x.ApartmentId;
+            if (!authInfo.IsAdmin && updatedReview.AccountID != authInfo.UserId)
+            {
+                return Forbid();
+            }
 
+            updatedReview.ApartmentId = x.ApartmentId;
             updatedReview.Rating = x.Rating;
             updatedReview.Comment = x.Comment;
 

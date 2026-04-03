@@ -69,7 +69,7 @@ namespace RS1_2024_25.API.Controllers
 
             var city = _DbContext.Cities
                                 .Include(x => x.Country)
-                                .FirstOrDefault(a => CityId == CityId);
+                                .FirstOrDefault(a => a.ID == CityId);
 
             if (city == null)
             {

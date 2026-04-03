@@ -40,7 +40,7 @@ namespace RS1_2024_25.API.Controllers
             var toiletry = _DbContext.Toiletries
                                       .Include(t => t.ApartmentToiletries)
                                      .ThenInclude(at => at.Apartment)
-                                     .FirstOrDefault(a => ToiletryId == ToiletryId);
+                                     .FirstOrDefault(a => a.ToiletryID == ToiletryId);
                                     
 
             if (toiletry == null)

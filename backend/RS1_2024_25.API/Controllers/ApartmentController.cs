@@ -19,13 +19,15 @@ namespace RS1_2024_25.API.Controllers
         private readonly ApplicationDbContext _DbContext;
         private readonly IRedisCacheService _cacheService;
         private readonly IConfiguration _configuration;
+        private readonly MyAuthService _authService;
 
 
-        public ApartmentController(ApplicationDbContext _DbContext, IRedisCacheService cacheService, IConfiguration configuration)
+        public ApartmentController(ApplicationDbContext _DbContext, IRedisCacheService cacheService, IConfiguration configuration, MyAuthService authService)
         {
             this._DbContext = _DbContext;
             this._cacheService = cacheService;
             this._configuration = configuration;
+            _authService = authService;
         }
 
         //[HttpGet]
@@ -174,14 +176,21 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpDelete("{ApartmentId}")]
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public async Task<ActionResult> Delete(int ApartmentId)
         {
             var apartment = _DbContext.Apartments.Find(ApartmentId);
+            var authInfo = _authService.GetAuthInfo();
 
             if (apartment == null)
             {
                 return BadRequest();
+            }
+
+            if (!authInfo.IsAdmin && (!authInfo.isOwner || apartment.AccountID != authInfo.UserId))
+            {
+                return Forbid();
             }
 
             _DbContext.Apartments.Remove(apartment);
@@ -195,9 +204,17 @@ namespace RS1_2024_25.API.Controllers
         }
 
         [HttpPost] /// INSERT
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public async Task<ActionResult> Insert(ApartmentInsertVM apartment)
         {
+            var authInfo = _authService.GetAuthInfo();
+
+            if (!authInfo.isOwner)
+            {
+                return Forbid();
+            }
+
             var newApartment = new Apartment()
             {
                 Name = apartment.Name,
@@ -205,7 +222,7 @@ namespace RS1_2024_25.API.Controllers
                 Adress = apartment.Adress,
                 PricePerNight = apartment.PricePerNight,
                 CityId = apartment.CityId,
-                AccountID = apartment.AccountID
+                AccountID = authInfo.UserId
             };
 
             _DbContext.Apartments.Add(newApartment);
@@ -220,14 +237,21 @@ namespace RS1_2024_25.API.Controllers
 
 
         [HttpPut] ///UPDATE
+        [MyAuthorization(isAdmin: false, isOwner: false)]
 
         public async Task<ActionResult> Update(ApartmentUpdateVM apartment)
         {
             var updatedApartment = _DbContext.Apartments.Find(apartment.ApartmentId);
+            var authInfo = _authService.GetAuthInfo();
 
             if(updatedApartment == null)
             {
                 return BadRequest();
+            }
+
+            if (!authInfo.IsAdmin && (!authInfo.isOwner || updatedApartment.AccountID != authInfo.UserId))
+            {
+                return Forbid();
             }
 
             updatedApartment.Name = apartment.Name;
@@ -235,7 +259,6 @@ namespace RS1_2024_25.API.Controllers
             updatedApartment.Adress = apartment.Address;
             updatedApartment.PricePerNight = apartment.PricePerNight;
             updatedApartment.CityId = apartment.CityId;
-            updatedApartment.AccountID = apartment.AccountID;
 
             _DbContext.Apartments.Update(updatedApartment);
             _DbContext.SaveChanges();
