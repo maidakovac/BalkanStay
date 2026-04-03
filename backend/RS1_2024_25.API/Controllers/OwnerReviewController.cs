@@ -26,12 +26,6 @@ namespace RS1_2024_25.API.Controllers
         {
             var ownerReviews = _DbContext.OwnerReviews.ToList();
 
-            if (ownerReviews== null)
-            {
-                return BadRequest();
-            }
-
-
             return Ok(ownerReviews);
         }
 
@@ -43,7 +37,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (ownerReviews == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(ownerReviews);

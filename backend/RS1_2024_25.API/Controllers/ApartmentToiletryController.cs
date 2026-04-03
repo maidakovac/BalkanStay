@@ -22,11 +22,6 @@ namespace RS1_2024_25.API.Controllers
         {
             var apartmentToiletries = _DbContext.ApartmentToiletries.ToList();
 
-            if (apartmentToiletries == null)
-            {
-                return BadRequest();
-            }
-
             return Ok(apartmentToiletries);
         }
 
@@ -37,7 +32,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (apartmentToiletry == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(apartmentToiletry);

@@ -17,13 +17,15 @@ namespace RS1_2024_25.API.Endpoints.Auth
     public class AuthPasswordEndpoint : ControllerBase
     {
         private readonly ApplicationDbContext _db;
-        private readonly EmailService _emailService; 
-        private readonly string frontendResetUrl = "http://localhost:4200/auth/reset-password";
+        private readonly EmailService _emailService;
+        private readonly string _frontendResetUrl;
 
-        public AuthPasswordEndpoint(ApplicationDbContext db, EmailService emailService)
+        public AuthPasswordEndpoint(ApplicationDbContext db, EmailService emailService, IConfiguration configuration)
         {
             _db = db;
             _emailService = emailService;
+            _frontendResetUrl = configuration["Frontend:ResetPasswordUrl"]
+                ?? throw new InvalidOperationException("Frontend reset password URL is not configured.");
         }
 
 
@@ -43,7 +45,7 @@ namespace RS1_2024_25.API.Endpoints.Auth
             user.ResetTokenExpiry = DateTime.UtcNow.AddHours(1);
             await _db.SaveChangesAsync();
 
-            string resetUrl = $"{frontendResetUrl}?token={resetToken}";
+            string resetUrl = $"{_frontendResetUrl}?token={resetToken}";
             bool emailSent = await _emailService.SendResetEmailAsync(user.Email, resetUrl);
 
             if (!emailSent)

@@ -29,11 +29,6 @@ namespace RS1_2024_25.API.Controllers
         {
             var images = _DbContext.Images.ToList();
 
-            if (images == null)
-            {
-                return BadRequest();
-            }
-
             return Ok(images);
         }
 
@@ -44,7 +39,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (images == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(images);

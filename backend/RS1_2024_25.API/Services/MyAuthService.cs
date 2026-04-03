@@ -47,7 +47,7 @@ namespace RS1_2024_25.API.Services
                 IpAddress = httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
                 Value = randomToken,
                 Account = account, 
-                RecordedAt = DateTime.Now
+                RecordedAt = DateTime.UtcNow
             };
 
 

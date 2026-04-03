@@ -41,11 +41,6 @@ namespace RS1_2024_25.API.Controllers
 
             var cities = _DbContext.Cities.Include(x=> x.Country).ToList();
 
-            if (cities == null)
-            {
-                return BadRequest();
-            }
-
             
             var expirationMinutes = _configuration.GetValue<int>("CacheSettings:CityExpirationMinutes", 60);
             _cacheService.SetAsyncFireAndForget(cacheKey, cities, TimeSpan.FromMinutes(expirationMinutes));
@@ -73,7 +68,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (city == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             

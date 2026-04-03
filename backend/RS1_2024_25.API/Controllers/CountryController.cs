@@ -37,11 +37,6 @@ namespace RS1_2024_25.API.Controllers
 
             var countries = _DbContext.Countries.ToList();
 
-            if (countries == null)
-            {
-                return BadRequest();
-            }
-
             var expirationMinutes = _configuration.GetValue<int>("CacheSettings:CountryExpirationMinutes", 60);
             _cacheService.SetAsyncFireAndForget(cacheKey, countries, TimeSpan.FromMinutes(expirationMinutes));
 
@@ -67,7 +62,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (country == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             var expirationMinutes = _configuration.GetValue<int>("CacheSettings:CountryExpirationMinutes", 60);

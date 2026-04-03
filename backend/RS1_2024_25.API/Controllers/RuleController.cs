@@ -25,11 +25,6 @@ namespace RS1_2024_25.API.Controllers
                             .Include(x => x.ApartmentRules)
                             .ToList();
 
-            if (rules == null)
-            {
-                return BadRequest();
-            }
-
             return Ok(rules);
         }
 
@@ -40,7 +35,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (rule == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(rule);

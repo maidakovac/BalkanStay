@@ -81,7 +81,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (apartmentImage == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(apartmentImage);

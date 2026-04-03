@@ -40,11 +40,6 @@ namespace RS1_2024_25.API.Controllers
                                         .Include(x=>x.ApartmentAmenities)
                                         .ToList();
 
-            if (amenities == null)
-            {
-                return BadRequest();
-            }
-
             var expirationMinutes = _configuration.GetValue<int>("CacheSettings:AmenityExpirationMinutes", 60);
             _cacheService.SetAsyncFireAndForget(cacheKey, amenities, TimeSpan.FromMinutes(expirationMinutes));
 
@@ -66,7 +61,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (amenity == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             var expirationMinutes = _configuration.GetValue<int>("CacheSettings:AmenityExpirationMinutes", 60);

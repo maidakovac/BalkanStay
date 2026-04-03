@@ -37,12 +37,6 @@ namespace RS1_2024_25.API.Controllers
                                                 .ThenInclude(z => z.Country)
                                         .ToList();
 
-            if (favorites == null)
-            {
-                return BadRequest();
-            }
-
-
             return Ok(favorites);
         }
         [HttpGet("{FavoriteID}")]
@@ -58,7 +52,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (favorites == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(favorites);

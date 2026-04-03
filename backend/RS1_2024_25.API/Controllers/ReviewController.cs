@@ -37,12 +37,6 @@ namespace RS1_2024_25.API.Controllers
                                      .Include(x => x.Account)
                                      .ToList();
 
-            if (reviews == null)
-            {
-                return BadRequest();
-            }
-
-
             return Ok(reviews);
         }
 
@@ -57,7 +51,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (reviews == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(reviews);
@@ -71,11 +65,6 @@ namespace RS1_2024_25.API.Controllers
                                     .Include(x => x.Account)                                               
                                     .Where(x => x.ApartmentId == apartmentId) // Filtriramo recenzije prema ApartmentId
                                     .ToList();
-
-            if (reviews == null || reviews.Count == 0)
-            {
-                return NotFound(); // Vraća 404 ako nema recenzija za ovaj apartman
-            }
 
             return Ok(reviews); // Vraća recenzije u odgovoru
         }

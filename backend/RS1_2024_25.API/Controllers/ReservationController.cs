@@ -84,11 +84,6 @@ namespace RS1_2024_25.API.Controllers
                 };
             }).ToList();
 
-            if (reservations == null || reservations.Count == 0)
-            {
-                return NotFound("No reservations found.");
-            }
-
             return Ok(reservations);
         }
 
@@ -242,7 +237,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (reservations == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             if (!authInfo.IsAdmin && reservations.AccountID != authInfo.UserId)

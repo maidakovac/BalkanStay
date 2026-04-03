@@ -26,11 +26,6 @@ namespace RS1_2024_25.API.Controllers
                                             .ThenInclude(at => at.Apartment)
                                          .ToList();
 
-            if (toiletries == null)
-            {
-                return BadRequest();
-            }
-
             return Ok(toiletries);
         }
 
@@ -45,7 +40,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (toiletry == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(toiletry);

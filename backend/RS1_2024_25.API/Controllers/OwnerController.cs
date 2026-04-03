@@ -38,12 +38,6 @@ namespace RS1_2024_25.API.Controllers
                                 .ThenInclude(oi => oi.Image)
                             .ToList();
 
-            if (owners == null)
-            {
-                return BadRequest();
-            }
-
-
             return Ok(owners);
         }
 
@@ -55,7 +49,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (owners == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(owners);
@@ -98,7 +92,7 @@ namespace RS1_2024_25.API.Controllers
                 Phone = x.Phone,
                 GenderID = x.GenderID,
                 CityID = x.CityID,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             _DbContext.Owners.Add(newOwner);
@@ -149,4 +143,3 @@ namespace RS1_2024_25.API.Controllers
         }
     }
 }
-

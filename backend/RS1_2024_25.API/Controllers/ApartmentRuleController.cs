@@ -23,11 +23,6 @@ namespace RS1_2024_25.API.Controllers
         {
             var apartmentRules = _DbContext.ApartmentRules.ToList();
 
-            if (apartmentRules == null)
-            {
-                return BadRequest();
-            }
-
             return Ok(apartmentRules);
         }
 
@@ -38,7 +33,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (apartmentRule == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             return Ok(apartmentRule);

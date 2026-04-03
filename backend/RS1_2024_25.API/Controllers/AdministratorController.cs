@@ -22,9 +22,6 @@ namespace RS1_2024_25.API.Controllers
         {
             var administrators = _DbContext.Administrators.ToList();
 
-            if (administrators == null || administrators.Count == 0)
-                return BadRequest();
-
             return Ok(administrators);
         }
 
@@ -35,7 +32,7 @@ namespace RS1_2024_25.API.Controllers
             var administrator = _DbContext.Administrators.Find(AccountID);
 
             if (administrator == null)
-                return BadRequest();
+                return NotFound();
 
             return Ok(administrator);
         }

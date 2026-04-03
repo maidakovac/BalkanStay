@@ -41,9 +41,6 @@ namespace RS1_2024_25.API.Controllers
                             .ThenInclude(ui => ui.Image)
                           .ToList();
 
-            if (users == null)
-                return BadRequest();
-
             return Ok(users);
         }
 
@@ -101,26 +98,25 @@ namespace RS1_2024_25.API.Controllers
                 Phone = userVM.Phone,
                 GenderID = userVM.GenderID,
                 CityID = userVM.CityID,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             _DbContext.Users.Add(newUser);
-            _DbContext.SaveChanges();
 
             if (!string.IsNullOrEmpty(userVM.ImagePath))
             {
                 var image = new Image { ImagePath = userVM.ImagePath };
                 _DbContext.Images.Add(image);
-                _DbContext.SaveChanges();
 
                 var userImage = new UserImage
                 {
-                    AccountID = newUser.AccountID,
-                    ImageID = image.ImageID
+                    User = newUser,
+                    Image = image
                 };
                 _DbContext.UserImages.Add(userImage);
-                _DbContext.SaveChanges();
             }
+
+            _DbContext.SaveChanges();
 
             return Ok(newUser);
         }
@@ -151,7 +147,6 @@ namespace RS1_2024_25.API.Controllers
             {
                 var image = new Image { ImagePath = userVM.ImagePath };
                 _DbContext.Images.Add(image);
-                _DbContext.SaveChanges();
 
                 var oldUserImage = _DbContext.UserImages
                     .FirstOrDefault(ui => ui.AccountID == user.AccountID);
@@ -162,8 +157,8 @@ namespace RS1_2024_25.API.Controllers
 
                 var userImage = new UserImage
                 {
-                    AccountID = user.AccountID,
-                    ImageID = image.ImageID
+                    User = user,
+                    Image = image
                 };
                 _DbContext.UserImages.Add(userImage);
             }
@@ -199,7 +194,7 @@ namespace RS1_2024_25.API.Controllers
                 var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images");
                 Directory.CreateDirectory(uploadsFolder);
 
-                var fileName = $"profile_{userId}_{DateTime.Now.Ticks}{Path.GetExtension(file.FileName)}";
+                var fileName = $"profile_{userId}_{DateTime.UtcNow.Ticks}{Path.GetExtension(file.FileName)}";
                 var filePath = Path.Combine(uploadsFolder, fileName);
 
                 using (var stream = new FileStream(filePath, FileMode.Create))
