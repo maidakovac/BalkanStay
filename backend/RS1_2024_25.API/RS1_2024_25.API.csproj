@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>false</InvariantGlobalization>
     <EnableDefaultContentItems>false</EnableDefaultContentItems>  <!-- ✅ Sprečava dupliranje -->
+    <UserSecretsId>502cd1ee-6960-4a0a-b8e1-ad239e9d117d</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

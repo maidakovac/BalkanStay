@@ -55,10 +55,13 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
   cardElement: StripeCardElement | null = null;
   paymentIntentClientSecret: string | null = null;
   paymentIntentId: string | null = null;
+  checkoutSessionId: string | null = null;
   publishableKey: string | null = null;
   showPaymentForm: boolean = false;
   isProcessingPayment: boolean = false;
   paymentError: string | null = null;
+  checkoutAmount: number | null = null;
+  checkoutStatusPoller: ReturnType<typeof setInterval> | null = null;
 
 
   constructor(
@@ -84,6 +87,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   ngOnDestroy() {
+    this.stopCheckoutPolling();
     if (this.cardElement) {
       this.cardElement.destroy();
     }
@@ -113,16 +117,17 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
     try {
       
-      const totalAmount = this.calculateTotalPrice();
-      if (totalAmount <= 0) {
-        this.paymentError = 'Invalid reservation amount.';
+      const startDate = this.pendingStartDate?.toISOString();
+      const endDate = this.pendingEndDate?.toISOString();
+      if (!startDate || !endDate) {
+        this.paymentError = 'Invalid reservation dates.';
         return;
       }
 
-      console.log('Creating payment intent with:', { amount: totalAmount, apartmentId: this.apartmentId });
+      console.log('Creating payment intent for:', { apartmentId: this.apartmentId, startDate, endDate });
 
       const response = await firstValueFrom(
-        this.paymentService.createPaymentIntent(totalAmount, this.apartmentId).pipe(
+        this.paymentService.createPaymentIntent(this.apartmentId, startDate, endDate).pipe(
           catchError(error => {
             console.error('Payment intent creation error:', error);
             const errorMessage = error.error?.error || error.message || 'Failed to create payment intent';
@@ -138,7 +143,9 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
       this.paymentIntentClientSecret = response.clientSecret;
       this.paymentIntentId = response.paymentIntentId;
+      this.checkoutSessionId = response.checkoutSessionId;
       this.publishableKey = response.publishableKey;
+      this.checkoutAmount = response.amount;
 
       if (!this.publishableKey) {
         this.paymentError = 'Publishable key not available.';
@@ -294,7 +301,10 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
     this.paymentError = null;
     this.paymentIntentClientSecret = null;
     this.paymentIntentId = null;
+    this.checkoutSessionId = null;
+    this.checkoutAmount = null;
     this.stripe = null;
+    this.stopCheckoutPolling();
     if (this.cardElement) {
       this.cardElement.unmount();
       this.cardElement = null;
@@ -316,7 +326,10 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
     this.paymentError = null;
     this.paymentIntentClientSecret = null;
     this.paymentIntentId = null;
+    this.checkoutSessionId = null;
+    this.checkoutAmount = null;
     this.stripe = null;
+    this.stopCheckoutPolling();
     if (this.cardElement) {
       this.cardElement.unmount();
       this.cardElement = null;
@@ -382,8 +395,9 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       }
 
       if (paymentIntent && paymentIntent.status === 'succeeded') {
-        
-        await this.createReservationAfterPayment();
+        this.startCheckoutPolling();
+      } else if (paymentIntent && paymentIntent.status === 'processing') {
+        this.startCheckoutPolling();
       } else {
         this.paymentError = 'Payment was not completed.';
         this.isProcessingPayment = false;
@@ -393,69 +407,6 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       this.paymentError = error.message || 'An error occurred during payment.';
       this.isProcessingPayment = false;
     }
-  }
-
-
-  async createReservationAfterPayment() {
-    const loggedInUser = this.authService.getMyAuthInfo();
-    if (!loggedInUser || !this.pendingStartDate || !this.pendingEndDate) {
-      this.message = 'Something went wrong.';
-      this.messageType = 'error';
-      this.isProcessingPayment = false;
-      return;
-    }
-    
-    const reservation: Reservation = {
-      reservationID: 0,
-      accountID: loggedInUser.userId,
-      apartmentId: this.apartmentId,
-      startDate: this.pendingStartDate.toISOString(),
-      endDate: this.pendingEndDate.toISOString(),
-      status: true
-    };
-
-    this.reservationService.createReservation(reservation).subscribe({
-      next: () => {
-        this.message = 'Reservation successful! Payment processed. Find it on your profile.';
-        this.messageType = 'success';
-        this.reservationForm.reset();
-        this.confirmMode = false;
-        this.modalStep = 1;
-        this.paymentMethod = 'cash';
-        this.showPaymentForm = false;
-        this.pendingStartDate = null;
-        this.pendingEndDate = null;
-        this.minCheckOutDate = null;
-        this.maxCheckOutDate = null;
-        this.isProcessingPayment = false;
-        this.paymentError = null;
-
-        
-        if (this.cardElement) {
-          this.cardElement.unmount();
-          this.cardElement = null;
-        }
-        this.elements = null;
-        this.paymentIntentClientSecret = null;
-        this.paymentIntentId = null;
-
-        setTimeout(() => {
-          this.message = null;
-          this.messageType = null;
-        }, 25000);
-      },
-      error: (error) => {
-        console.error('Reservation error:', error);
-        this.message = 'Reservation failed. Please contact support.';
-        this.messageType = 'error';
-        this.isProcessingPayment = false;
-        
-        setTimeout(() => {
-          this.message = null;
-          this.messageType = null;
-        }, 5000);
-      }
-    });
   }
 
   confirmReservation() {
@@ -495,9 +446,9 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
         this.maxCheckOutDate = null;
 
         setTimeout(() => {
-          this.message = null;
-          this.messageType = null;
-        }, 5000);
+        this.message = null;
+        this.messageType = null;
+      }, 5000);
       },
       error: (error) => {
         console.error('Reservation error:', error);
@@ -534,6 +485,92 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       this.pendingStartDate = startDate;
       this.pendingEndDate = endDate;
     }
+  }
+
+  private startCheckoutPolling() {
+    if (!this.checkoutSessionId) {
+      this.paymentError = 'Checkout session not found.';
+      this.isProcessingPayment = false;
+      return;
+    }
+
+    this.message = 'Payment received. Finalizing reservation...';
+    this.messageType = 'success';
+
+    this.stopCheckoutPolling();
+    this.checkoutStatusPoller = setInterval(() => {
+      if (!this.checkoutSessionId) {
+        this.stopCheckoutPolling();
+        return;
+      }
+
+      this.paymentService.getCheckoutStatus(this.checkoutSessionId).subscribe({
+        next: (status) => {
+          if (status.status === 'reservation_created') {
+            this.handleSuccessfulPaidReservation();
+            return;
+          }
+
+          if (status.status === 'reservation_failed' || status.status === 'refunded' || status.status === 'payment_failed' || status.status === 'cancelled') {
+            this.handleFailedPaidReservation(status.lastError || 'Payment could not be matched to a reservation.');
+          }
+        },
+        error: (error) => {
+          console.error('Checkout status error:', error);
+        }
+      });
+    }, 2500);
+  }
+
+  private stopCheckoutPolling() {
+    if (this.checkoutStatusPoller) {
+      clearInterval(this.checkoutStatusPoller);
+      this.checkoutStatusPoller = null;
+    }
+  }
+
+  private handleSuccessfulPaidReservation() {
+    this.stopCheckoutPolling();
+    this.message = 'Reservation successful! Payment processed and reservation confirmed. Find it on your profile.';
+    this.messageType = 'success';
+    this.reservationForm.reset();
+    this.confirmMode = false;
+    this.modalStep = 1;
+    this.paymentMethod = 'cash';
+    this.showPaymentForm = false;
+    this.pendingStartDate = null;
+    this.pendingEndDate = null;
+    this.minCheckOutDate = null;
+    this.maxCheckOutDate = null;
+    this.isProcessingPayment = false;
+    this.paymentError = null;
+    this.checkoutAmount = null;
+
+    if (this.cardElement) {
+      this.cardElement.unmount();
+      this.cardElement = null;
+    }
+
+    this.elements = null;
+    this.paymentIntentClientSecret = null;
+    this.paymentIntentId = null;
+    this.checkoutSessionId = null;
+    this.loadOccupiedDates();
+
+    setTimeout(() => {
+      this.message = null;
+      this.messageType = null;
+    }, 25000);
+  }
+
+  private handleFailedPaidReservation(errorMessage: string) {
+    this.stopCheckoutPolling();
+    this.message = errorMessage.includes('refund')
+      ? errorMessage
+      : `${errorMessage} If payment was captured, the backend will refund it automatically.`;
+    this.messageType = 'error';
+    this.isProcessingPayment = false;
+    this.paymentError = errorMessage;
   }
 
 

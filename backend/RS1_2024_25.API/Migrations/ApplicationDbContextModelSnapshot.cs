@@ -1610,6 +1610,83 @@ namespace RS1_2024_25.API.Migrations
                     b.ToTable("Reservations");
                 });
 
+            modelBuilder.Entity("RS1_2024_25.API.Data.Models.ReservationCheckoutSession", b =>
+                {
+                    b.Property<Guid>("ReservationCheckoutSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ApartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<int>("Nights")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PaymentIntentId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("PricePerNight")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RefundedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<long>("TotalAmountInCents")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ReservationCheckoutSessionId");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("ApartmentId");
+
+                    b.HasIndex("PaymentIntentId")
+                        .IsUnique()
+                        .HasFilter("[PaymentIntentId] IS NOT NULL");
+
+                    b.HasIndex("ReservationId");
+
+                    b.ToTable("ReservationCheckoutSessions");
+                });
+
             modelBuilder.Entity("RS1_2024_25.API.Data.Review", b =>
                 {
                     b.Property<int>("ReviewID")
@@ -2210,6 +2287,32 @@ namespace RS1_2024_25.API.Migrations
                     b.Navigation("Account");
 
                     b.Navigation("Apartment");
+                });
+
+            modelBuilder.Entity("RS1_2024_25.API.Data.Models.ReservationCheckoutSession", b =>
+                {
+                    b.HasOne("RS1_2024_25.API.Data.Models.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RS1_2024_25.API.Data.Apartment", "Apartment")
+                        .WithMany()
+                        .HasForeignKey("ApartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("RS1_2024_25.API.Data.Reservation", "Reservation")
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Apartment");
+
+                    b.Navigation("Reservation");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Auth.Administrator", b =>

@@ -53,6 +53,7 @@ builder.Services.AddScoped<MyAuthService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<IRedisCacheService, RedisCacheService>();
 builder.Services.AddScoped<StripeService>();
+builder.Services.AddScoped<ReservationCheckoutService>();
 builder.Services.AddTransient<MyTokenGenerator>();
 builder.Services.AddTransient<PasswordHasherService>();
 

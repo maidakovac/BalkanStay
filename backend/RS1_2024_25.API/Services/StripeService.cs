@@ -1,5 +1,4 @@
 using Stripe;
-using Stripe.Checkout;
 
 namespace RS1_2024_25.API.Services
 {
@@ -12,7 +11,11 @@ namespace RS1_2024_25.API.Services
         _configuration = configuration;
     }
 
-        public async Task<PaymentIntent> CreatePaymentIntentAsync(long amount, string currency = "eur", string description = null)
+        public async Task<PaymentIntent> CreatePaymentIntentAsync(
+            long amount,
+            string currency = "eur",
+            string? description = null,
+            Dictionary<string, string>? metadata = null)
         {
             
             var apiKey = _configuration["Stripe:SecretKey"];
@@ -26,6 +29,7 @@ namespace RS1_2024_25.API.Services
                 Amount = amount,
                 Currency = currency,
                 Description = description,
+                Metadata = metadata,
                 AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
                 {
                     Enabled = true,
@@ -52,6 +56,20 @@ namespace RS1_2024_25.API.Services
             var service = new PaymentIntentService();
             return await service.GetAsync(paymentIntentId);
         }
+
+        public async Task<Refund> RefundPaymentIntentAsync(string paymentIntentId, string? reason = null)
+        {
+            var service = new RefundService();
+            var options = new RefundCreateOptions
+            {
+                PaymentIntent = paymentIntentId,
+                Reason = RefundReasons.RequestedByCustomer,
+                Metadata = string.IsNullOrWhiteSpace(reason)
+                    ? null
+                    : new Dictionary<string, string> { ["reason_details"] = reason }
+            };
+
+            return await service.CreateAsync(options);
+        }
     }
 }
-

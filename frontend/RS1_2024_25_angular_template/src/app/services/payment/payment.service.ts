@@ -6,6 +6,11 @@ export interface CreatePaymentIntentResponse {
   clientSecret: string;
   paymentIntentId: string;
   publishableKey: string;
+  checkoutSessionId: string;
+  amount: number;
+  currency: string;
+  nights: number;
+  pricePerNight: number;
 }
 
 export interface ConfirmPaymentResponse {
@@ -20,6 +25,20 @@ export interface PaymentStatusResponse {
   currency: string;
 }
 
+export interface CheckoutStatusResponse {
+  checkoutSessionId: string;
+  status: string;
+  amount: number;
+  currency: string;
+  nights: number;
+  pricePerNight: number;
+  reservationId?: number | null;
+  apartmentName?: string | null;
+  startDate: string;
+  endDate: string;
+  lastError?: string | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -28,10 +47,11 @@ export class PaymentService {
 
   constructor(private http: HttpClient) { }
 
-  createPaymentIntent(amount: number, apartmentId: number): Observable<CreatePaymentIntentResponse> {
+  createPaymentIntent(apartmentId: number, startDate: string, endDate: string): Observable<CreatePaymentIntentResponse> {
     return this.http.post<CreatePaymentIntentResponse>(`${this.apiUrl}/CreatePaymentIntent`, {
-      amount: amount,
-      apartmentId: apartmentId
+      apartmentId: apartmentId,
+      startDate: startDate,
+      endDate: endDate
     });
   }
 
@@ -45,5 +65,8 @@ export class PaymentService {
   getPaymentStatus(paymentIntentId: string): Observable<PaymentStatusResponse> {
     return this.http.get<PaymentStatusResponse>(`${this.apiUrl}/GetPaymentStatus/${paymentIntentId}`);
   }
-}
 
+  getCheckoutStatus(checkoutSessionId: string): Observable<CheckoutStatusResponse> {
+    return this.http.get<CheckoutStatusResponse>(`${this.apiUrl}/GetCheckoutStatus/${checkoutSessionId}`);
+  }
+}

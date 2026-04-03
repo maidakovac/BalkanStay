@@ -22,6 +22,7 @@ namespace RS1_2024_25.API.Data
 
         public DbSet<Apartment> Apartments { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
+        public DbSet<ReservationCheckoutSession> ReservationCheckoutSessions { get; set; }
         public DbSet<Review> Reviews { get; set; }
         public DbSet<Favorite> Favorites { get; set; }
         public DbSet<Owner> Owners { get; set; }
@@ -58,6 +59,11 @@ namespace RS1_2024_25.API.Data
             {
                 relationship.DeleteBehavior = DeleteBehavior.NoAction;
             }
+
+            modelBuilder.Entity<ReservationCheckoutSession>()
+                .HasIndex(x => x.PaymentIntentId)
+                .IsUnique()
+                .HasFilter("[PaymentIntentId] IS NOT NULL");
 
             ApplicationDbContextSeed.Seed(modelBuilder);
 
