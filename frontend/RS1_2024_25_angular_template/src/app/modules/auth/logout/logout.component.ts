@@ -28,7 +28,7 @@ export class LogoutComponent implements OnInit {
     this.httpClient.post<void>(this.apiUrl, {}).subscribe({
       next: () => this.handleLogoutSuccessOrError(),
       error: (error) => {
-        console.error('Error during logout:', error);
+        appError('Error during logout:', error);
         this.handleLogoutSuccessOrError();
       }
     });

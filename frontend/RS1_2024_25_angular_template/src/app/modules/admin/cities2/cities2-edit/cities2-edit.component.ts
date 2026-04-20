@@ -53,14 +53,14 @@ export class Cities2EditComponent implements OnInit {
           countryId: city.countryId,
         });
       },
-      error: (error) => console.error('Error loading city data', error)
+      error: (error) => appError('Error loading city data', error)
     });
   }
 
   loadCountries(): void {
     this.countryGetAllService.handleAsync().subscribe({
       next: (countries) => this.countries = countries,
-      error: (error) => console.error('Error loading countries', error)
+      error: (error) => appError('Error loading countries', error)
     });
   }
 
@@ -72,7 +72,7 @@ export class Cities2EditComponent implements OnInit {
       ...this.cityForm.value,
     }).subscribe({
       next: () => this.router.navigate(['/admin/cities2']),
-      error: (error) => console.error('Error updating city', error)
+      error: (error) => appError('Error updating city', error)
     });
   }
 }

@@ -290,7 +290,7 @@ export class MyProfileComponent implements OnInit {
         }
       }).subscribe({
         next: (response: any) => {
-          console.log('Upload successful:', response);
+          appLog('Upload successful:', response);
           if (response.imagePath) {
             this.profileImageUrl = this.apiUrl + response.imagePath;
             this.successMessage = 'Profile image updated successfully!';
@@ -301,9 +301,9 @@ export class MyProfileComponent implements OnInit {
           this.loadUserData();
         },
         error: (error) => {
-          console.error('Upload error:', error);
+          appError('Upload error:', error);
           if (error.error) {
-            console.error('Error details:', error.error);
+            appError('Error details:', error.error);
             this.errorMessage = error.error.message || 'Failed to upload profile image. Please try again.';
           } else {
             this.errorMessage = 'Failed to upload profile image. Please try again.';
@@ -313,7 +313,7 @@ export class MyProfileComponent implements OnInit {
         }
       });
     } catch (error) {
-      console.error('Error parsing auth token:', error);
+      appError('Error parsing auth token:', error);
       this.errorMessage = 'Invalid authentication token';
       this.isImageLoading = false;
     }
@@ -339,7 +339,7 @@ export class MyProfileComponent implements OnInit {
           imagePath: this.profileImageUrl
         };
 
-        console.log('Sending update data:', updateData);
+        appLog('Sending update data:', updateData);
 
         this.http.put(`${this.apiUrl}/User/Update`, updateData, {
           headers: {
@@ -347,15 +347,15 @@ export class MyProfileComponent implements OnInit {
           }
         }).subscribe({
           next: (response) => {
-            console.log('Full response:', response);
+            appLog('Full response:', response);
             this.successMessage = 'Profile updated successfully!';
             this.isLoading = false;
             this.loadUserData();
           },
           error: (error) => {
-            console.error('Full error:', error);
+            appError('Full error:', error);
             if (error.error?.errors) {
-              console.log('Validation errors:', error.error.errors);
+              appLog('Validation errors:', error.error.errors);
               const errorMessages = Object.values(error.error.errors).flat();
               this.errorMessage = errorMessages.join(', ');
             } else {
@@ -388,8 +388,8 @@ export class MyProfileComponent implements OnInit {
           return;
         }
 
-        console.log(' Loading user data with userId:', userId);
-        console.log(' Using token:', token.substring(0, 10) + '...');
+        appLog(' Loading user data with userId:', userId);
+        appLog(' Using token:', token.substring(0, 10) + '...');
 
         const isOwner = parsedToken.myAuthInfo?.isOwner;
         const isAdmin = parsedToken.myAuthInfo?.isAdmin;
@@ -412,7 +412,7 @@ export class MyProfileComponent implements OnInit {
           }
         }).subscribe({
           next: (userData) => {
-            console.log('Loaded user data:', userData);
+            appLog('Loaded user data:', userData);
             this.profileForm.patchValue({
               firstName: userData.firstName,
               lastName: userData.lastName,
@@ -435,7 +435,7 @@ export class MyProfileComponent implements OnInit {
               } else {
                 this.profileImageUrl = this.apiUrl + imagePath;
               }
-              console.log('Profile image URL:', this.profileImageUrl);
+              appLog('Profile image URL:', this.profileImageUrl);
             } else {
               this.profileImageUrl = this.apiUrl + '/images/default.jpg';
             }
@@ -443,13 +443,13 @@ export class MyProfileComponent implements OnInit {
             this.isLoading = false;
           },
           error: (error) => {
-            console.error('Error loading user data:', error);
+            appError('Error loading user data:', error);
             this.errorMessage = 'Failed to load user data. Please try again.';
             this.isLoading = false;
           }
         });
       } catch (error) {
-        console.error('Error parsing auth token:', error);
+        appError('Error parsing auth token:', error);
         this.errorMessage = 'Invalid authentication token';
         this.isLoading = false;
       }
@@ -468,7 +468,7 @@ export class MyProfileComponent implements OnInit {
             this.successMessage = 'Booking cancelled successfully';
           },
           error: (error) => {
-            console.error('Error cancelling booking:', error);
+            appError('Error cancelling booking:', error);
             this.errorMessage = 'Failed to cancel booking. Please try again.';
           }
         });
@@ -497,7 +497,7 @@ export class MyProfileComponent implements OnInit {
             this.isModalOpen = true;
           },
           error: (error) => {
-            console.error('Error loading apartment details:', error);
+            appError('Error loading apartment details:', error);
             this.errorMessage = 'Failed to load apartment details';
           }
         });
@@ -506,11 +506,11 @@ export class MyProfileComponent implements OnInit {
   }
 
   bookActivity(activityTitle: string) {
-    console.log('Booking activity:', activityTitle);
+    appLog('Booking activity:', activityTitle);
   }
 
   saveActivity(activityTitle: string) {
-    console.log('Saving activity:', activityTitle);
+    appLog('Saving activity:', activityTitle);
   }
 
   public handleImageError(): void {
@@ -520,10 +520,10 @@ export class MyProfileComponent implements OnInit {
   private async checkBackendAvailability() {
     try {
       const response = await this.http.get(`${this.apiUrl}/health`).toPromise();
-      console.log('Backend is available:', response);
+      appLog('Backend is available:', response);
       return true;
     } catch (error) {
-      console.error('Backend is not available:', error);
+      appError('Backend is not available:', error);
       this.errorMessage = 'Backend server is not available. Please try again later.';
       return false;
     }
@@ -564,7 +564,7 @@ export class MyProfileComponent implements OnInit {
                   );
                 },
                 error: (error) => {
-                  console.error('Error loading apartment for booking:', error);
+                  appError('Error loading apartment for booking:', error);
                   this.errorMessage = 'Failed to load apartment details';
                 }
               });
@@ -575,12 +575,12 @@ export class MyProfileComponent implements OnInit {
             }
           },
           error: (error) => {
-            console.error('Error loading bookings:', error);
+            appError('Error loading bookings:', error);
             this.errorMessage = 'Failed to load bookings';
           }
         });
       } catch (error) {
-        console.error('Error parsing auth token:', error);
+        appError('Error parsing auth token:', error);
         this.errorMessage = 'Invalid authentication token';
       }
     }
@@ -629,7 +629,7 @@ export class MyProfileComponent implements OnInit {
                   );
                 },
                 error: (error) => {
-                  console.error('Error loading apartment for travel:', error);
+                  appError('Error loading apartment for travel:', error);
                   this.errorMessage = 'Failed to load apartment details';
                 }
               });
@@ -640,12 +640,12 @@ export class MyProfileComponent implements OnInit {
             }
           },
           error: (error) => {
-            console.error('Error loading travels:', error);
+            appError('Error loading travels:', error);
             this.errorMessage = 'Failed to load travels';
           }
         });
       } catch (error) {
-        console.error('Error parsing auth token:', error);
+        appError('Error parsing auth token:', error);
         this.errorMessage = 'Invalid authentication token';
       }
     }
@@ -719,19 +719,19 @@ export class MyProfileComponent implements OnInit {
                   );
                 },
                 error: (error) => {
-                  console.error('Error loading apartment details:', error);
+                  appError('Error loading apartment details:', error);
                   this.errorMessage = 'Failed to load payment details';
                 }
               });
             });
           },
           error: (error) => {
-            console.error('Error loading payments:', error);
+            appError('Error loading payments:', error);
             this.errorMessage = 'Failed to load payments';
           }
         });
       } catch (error) {
-        console.error('Error parsing auth token:', error);
+        appError('Error parsing auth token:', error);
         this.errorMessage = 'Invalid authentication token';
       }
     }
@@ -772,7 +772,7 @@ export class MyProfileComponent implements OnInit {
                   );
                 },
                 error: (error) => {
-                  console.error('Error loading apartment for review:', error);
+                  appError('Error loading apartment for review:', error);
                   this.errorMessage = 'Failed to load apartment details';
                 }
               });
@@ -783,12 +783,12 @@ export class MyProfileComponent implements OnInit {
             }
           },
           error: (error) => {
-            console.error('Error loading reviews:', error);
+            appError('Error loading reviews:', error);
             this.errorMessage = 'Failed to load reviews';
           }
         });
       } catch (error) {
-        console.error('Error parsing auth token:', error);
+        appError('Error parsing auth token:', error);
         this.errorMessage = 'Invalid authentication token';
       }
     } else {
@@ -800,12 +800,12 @@ export class MyProfileComponent implements OnInit {
 
 
   editReview(reviewId: number) {
-    console.log('Editing review:', reviewId);
+    appLog('Editing review:', reviewId);
   }
 
   deleteReview(reviewId: number) {
     if (!reviewId) {
-      console.error('Review ID is undefined!');
+      appError('Review ID is undefined!');
       this.errorMessage = 'Review ID is missing.';
       return;
     }
@@ -824,7 +824,7 @@ export class MyProfileComponent implements OnInit {
             this.successMessage = 'Review deleted successfully';
           },
           error: (error) => {
-            console.error('Error deleting review:', error);
+            appError('Error deleting review:', error);
             this.errorMessage = 'Failed to delete review';
           }
         });
@@ -850,7 +850,7 @@ export class MyProfileComponent implements OnInit {
           this.isModalOpen = true;
         },
         error: (error) => {
-          console.error('Error loading apartment details:', error);
+          appError('Error loading apartment details:', error);
           this.errorMessage = 'Failed to load apartment details';
         }
       });
@@ -883,7 +883,7 @@ export class MyProfileComponent implements OnInit {
           this.loadFilterOptions();
         }
       } catch (error) {
-        console.error('Error parsing auth token:', error);
+        appError('Error parsing auth token:', error);
       }
     }
   }
@@ -902,11 +902,11 @@ export class MyProfileComponent implements OnInit {
             this.apartments = apartments;
           },
           error: (error) => {
-            console.error('Error loading apartments:', error);
+            appError('Error loading apartments:', error);
           }
         });
       } catch (error) {
-        console.error('Error parsing auth token:', error);
+        appError('Error parsing auth token:', error);
       }
     }
   }
@@ -922,7 +922,7 @@ export class MyProfileComponent implements OnInit {
           headers: { 'my-auth-token': token }
         }).subscribe({
           next: (reservations) => {
-            console.log('Reservations loaded:', reservations);
+            appLog('Reservations loaded:', reservations);
             this.reservations = reservations;
             this.filteredReservations = reservations;
             if (this.currentUserId) {
@@ -930,12 +930,12 @@ export class MyProfileComponent implements OnInit {
             }
           },
           error: (error) => {
-            console.error('Error loading reservations:', error);
+            appError('Error loading reservations:', error);
             this.errorMessage = 'Failed to load reservations';
           }
         });
       } catch (error) {
-        console.error('Error parsing auth token:', error);
+        appError('Error parsing auth token:', error);
       }
     }
   }
@@ -1073,7 +1073,7 @@ export class MyProfileComponent implements OnInit {
             this.loadFilterOptions();
           },
           error: (error) => {
-            console.error('Error updating reservation:', error);
+            appError('Error updating reservation:', error);
             if (error.error && error.error.errors) {
               const errorMessages = Object.values(error.error.errors).flat();
               this.errorMessage = errorMessages.join(', ');
@@ -1100,7 +1100,7 @@ export class MyProfileComponent implements OnInit {
             this.loadFilterOptions();
           },
           error: (error) => {
-            console.error('Error creating reservation:', error);
+            appError('Error creating reservation:', error);
             if (error.error && error.error.errors) {
               const errorMessages = Object.values(error.error.errors).flat();
               this.errorMessage = errorMessages.join(', ');
@@ -1111,7 +1111,7 @@ export class MyProfileComponent implements OnInit {
         });
       }
     } catch (error) {
-      console.error('Error parsing auth token:', error);
+      appError('Error parsing auth token:', error);
       this.errorMessage = 'Invalid authentication token';
     }
   }
@@ -1140,12 +1140,12 @@ export class MyProfileComponent implements OnInit {
           this.loadFilterOptions();
         },
         error: (error) => {
-          console.error('Error deleting reservation:', error);
+          appError('Error deleting reservation:', error);
           this.errorMessage = 'Failed to delete reservation';
         }
       });
     } catch (error) {
-      console.error('Error parsing auth token:', error);
+      appError('Error parsing auth token:', error);
       this.errorMessage = 'Invalid authentication token';
     }
   }
@@ -1169,19 +1169,19 @@ export class MyProfileComponent implements OnInit {
         { headers: { 'my-auth-token': token } }
       ).subscribe({
         next: (data) => {
-          console.log('Filter options loaded:', data);
+          appLog('Filter options loaded:', data);
           this.filterApartmentNames = data.apartmentNames || [];
           this.filterCityNames = data.cityNames || [];
-          console.log('Apartment names:', this.filterApartmentNames);
-          console.log('City names:', this.filterCityNames);
+          appLog('Apartment names:', this.filterApartmentNames);
+          appLog('City names:', this.filterCityNames);
         },
         error: (error) => {
-          console.error('Error loading filter options:', error);
+          appError('Error loading filter options:', error);
           this.errorMessage = 'Failed to load filter options';
         }
       });
     } catch (error) {
-      console.error('Error parsing auth token:', error);
+      appError('Error parsing auth token:', error);
     }
   }
 
@@ -1219,12 +1219,12 @@ export class MyProfileComponent implements OnInit {
           this.loadFilterOptions();
         },
         error: (error) => {
-          console.error('Error cancelling reservation:', error);
+          appError('Error cancelling reservation:', error);
           this.errorMessage = error.error?.message || 'Failed to cancel reservation';
         }
       });
     } catch (error) {
-      console.error('Error parsing auth token:', error);
+      appError('Error parsing auth token:', error);
       this.errorMessage = 'Invalid authentication token';
     }
   }

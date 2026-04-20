@@ -42,11 +42,11 @@ export class ReviewComponent implements OnInit {
   submitReview(): void {
     const loggedInUser = this.authService.getMyAuthInfo();
     if (!loggedInUser) {
-      console.error('User is not logged in.');
+      appError('User is not logged in.');
       return;
     }
-    console.log('Rating:', this.reviewForm.value.rating);
-    console.log('Form Valid:', this.reviewForm.valid);
+    appLog('Rating:', this.reviewForm.value.rating);
+    appLog('Form Valid:', this.reviewForm.valid);
 
     const reviewData = {
       apartmentId: this.apartmentId,
@@ -62,9 +62,9 @@ export class ReviewComponent implements OnInit {
         this.close.emit();
       },
       error: (err) => {
-        console.error('Error submitting review:', err);
+        appError('Error submitting review:', err);
         if (err.error && err.error.errors) {
-          console.error('Validation Errors:', err.error.errors);
+          appError('Validation Errors:', err.error.errors);
         }
       }
 

@@ -20,24 +20,24 @@ export class LoginComponent {
       return;
     }
 
-    console.log('🟢 Sending login request:', this.loginRequest);
+    appLog('🟢 Sending login request:', this.loginRequest);
 
     this.authLoginService.handleAsync(this.loginRequest).subscribe({
       next: (response) => {
-        console.log('🟢 API Response:', response);
+        appLog('🟢 API Response:', response);
 
         if (response.accountID) {
-          console.log('🔐 2FA required, storing account ID:', response.accountID);
+          appLog('🔐 2FA required, storing account ID:', response.accountID);
           localStorage.setItem('authinfo', JSON.stringify({ userId: response.accountID }));
           this.router.navigate(['/auth/two-factor']);
         } else {
-          console.error('❌ Login failed:', response.message);
+          appError('❌ Login failed:', response.message);
           this.errorMessage = response.message;
-          console.log('There is no accountId...');
+          appLog('There is no accountId...');
         }
       },
       error: (error) => {
-        console.error('❌ Login error:', error);
+        appError('❌ Login error:', error);
         this.errorMessage = error.error?.message || 'Incorrect username or password';
       }
     });

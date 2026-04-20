@@ -46,11 +46,11 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
       const id = params.get('id');
       if (id && !isNaN(+id)) {
         this.apartmentId = +id;
-        console.log("Apartment ID:", this.apartmentId);
+        appLog("Apartment ID:", this.apartmentId);
         this.getApartmentDetails();
         this.loadReviews();
       } else {
-        console.error('Invalid apartment ID');
+        appError('Invalid apartment ID');
         this.errorMessage = 'Invalid apartment ID';
       }
     });
@@ -81,10 +81,10 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching reviews:', error);
+          appError('Error fetching reviews:', error);
         });
     } else {
-      console.warn('Invalid apartment ID, cannot load reviews.');
+      appWarn('Invalid apartment ID, cannot load reviews.');
     }
   }
 
@@ -121,7 +121,7 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
 
       this.hasAlreadyReviewed = !!userReview;
     } catch (error) {
-      console.error('Error parsing auth token:', error);
+      appError('Error parsing auth token:', error);
       this.hasAlreadyReviewed = false;
     }
   }
@@ -226,14 +226,14 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
       (response) => {
         this.apartment = response;
         this.loading = false;
-        console.log("Apartment data loaded:", this.apartment);
+        appLog("Apartment data loaded:", this.apartment);
 
 
         if (this.apartment?.imagePaths?.length > 0) {
           this.selectedImage = this.apartment.imagePaths[0];
-          console.log("Main image selected:", this.selectedImage);
+          appLog("Main image selected:", this.selectedImage);
         } else {
-          console.warn("No images found for this apartment");
+          appWarn("No images found for this apartment");
         }
 
         
@@ -242,7 +242,7 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
         }
       },
       (error) => {
-        console.error('Error fetching apartment details', error);
+        appError('Error fetching apartment details', error);
         this.errorMessage = 'Sorry, the apartment details could not be loaded.';
         this.loading = false;
       }
@@ -283,12 +283,12 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
           this.hasStayedInApartment = hasStayed;
         },
         error: (error) => {
-          console.error('Error checking user reservations:', error);
+          appError('Error checking user reservations:', error);
           this.hasStayedInApartment = false;
         }
       });
     } catch (error) {
-      console.error('Error parsing auth token:', error);
+      appError('Error parsing auth token:', error);
       this.hasStayedInApartment = false;
     }
   }

@@ -49,14 +49,14 @@ export class Cities1EditComponent implements OnInit {
   loadCityData(): void {
     this.cityGetByIdService.handleAsync(this.cityId).subscribe({
       next: (city) => this.city = city,
-      error: (error) => console.error('Error loading city data', error)
+      error: (error) => appError('Error loading city data', error)
     });
   }
 
   loadCountries(): void {
     this.countryGetAllService.handleAsync().subscribe({
       next: (countries) => {
-        console.log("podaci su preuzeti")
+        appLog("podaci su preuzeti")
         this.countries = countries;
         this.countries.push({
           id: 0,
@@ -64,7 +64,7 @@ export class Cities1EditComponent implements OnInit {
         })
       },
 
-      error: (error) => console.error('Error loading countries', error)
+      error: (error) => appError('Error loading countries', error)
     });
   }
 
@@ -92,7 +92,7 @@ export class Cities1EditComponent implements OnInit {
         this.snackbarHelper.showMessage('Uspješno snimljene izmjene');
         this.router.navigate(['/admin/cities1']);
       },
-      error: (error) => console.error('Error updating city', error)
+      error: (error) => appError('Error updating city', error)
     });
   }
 }

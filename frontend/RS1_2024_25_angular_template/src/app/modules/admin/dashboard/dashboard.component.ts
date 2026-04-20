@@ -38,42 +38,42 @@ export class DashboardComponent {
   ];
 
   addAdmin() {
-    console.log('Add admin');
+    appLog('Add admin');
   }
 
   deleteAdmin(id: number) {
-    console.log('Delete admin:', id);
+    appLog('Delete admin:', id);
   }
 
   editAdmin(admin: any) {
-    console.log('Edit admin:', admin);
+    appLog('Edit admin:', admin);
   }
 
   deleteUser(id: number) {
-    console.log('Delete user:', id);
+    appLog('Delete user:', id);
   }
 
   addApartment() {
-    console.log('Add apartment');
+    appLog('Add apartment');
   }
 
   editApartment(apartment: any) {
-    console.log('Edit apartment:', apartment);
+    appLog('Edit apartment:', apartment);
   }
 
   deleteApartment(id: number) {
-    console.log('Delete apartment:', id);
+    appLog('Delete apartment:', id);
   }
 
   addCity() {
-    console.log('Add city');
+    appLog('Add city');
   }
 
   editCity(city: any) {
-    console.log('Edit city:', city);
+    appLog('Edit city:', city);
   }
 
   deleteCity(id: number) {
-    console.log('Delete city:', id);
+    appLog('Delete city:', id);
   }
 }

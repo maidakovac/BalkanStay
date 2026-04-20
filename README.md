@@ -1,62 +1,65 @@
-# Introduction 
-#  BalkanStay
+# BalkanStay
 
-**BalkanStay** je web aplikacija koja omogućava **pretragu i rezervaciju apartmana na području Balkana**.  
-Aplikacija je izrađena u tehnologijama:
+**BalkanStay** je web aplikacija za pretragu i rezervaciju apartmana na području Balkana.
+
+Tehnologije:
 - **Backend**: .NET 8 Web API
-- **Frontend**: Angular (CLI)
+- **Frontend**: Angular
 
+## Projektna struktura
 
-##  Pokretanje aplikacije
+Repozitorij je organizovan u dvije glavne cjeline:
 
-Nakon što klonirate projekat na svoj računar, pratite korake ispod kako biste pokrenuli **backend** i **frontend** aplikaciju.
+- `backend/` - .NET rješenje i API projekti
+- `frontend/RS1_2024_25_angular_template/` - Angular aplikacija
 
----
+## Pokretanje aplikacije
 
-###  Backend (.NET 8 Web API – IIS Express)
+### Backend
 
-#### Alati potrebni:
-- Visual Studio 2022 ili noviji
-- .NET SDK 8.0+
-- SQL Server (lokalni)
+Potrebno:
+- Visual Studio 2022 ili noviji, ili `.NET SDK 8.0+`
+- SQL Server
 
-#### Koraci:
+Pokretanje:
 
-1. **Otvori rješenje u Visual Studio.**
-2. **U Tools meniju odaberi:**
-   - `Build > Rebuild Solution`
-3. **Postavi `BalkanStay.Api` kao Startup Project.**
-4. **Otvori Package Manager Console (Tools > NuGet Package Manager > Package Manager Console).**
-5. Pokreni sljedeće komande u konzoli:
+1. Otvorite `backend/BalkanStayBackend.sln`.
+2. Postavite `RS1_2024_25.API` kao startup project.
+3. Pokrenite migracije baze podataka.
+4. Pokrenite API.
 
-```powershell
-Add-Migration Init
-Update-Database
-. 
+Primjer kroz CLI:
 
+```bash
+cd backend/RS1_2024_25.API
+dotnet restore
+dotnet ef database update
+dotnet run
+```
 
-#### Za pokretanje Angular projekta, otvori terminal u frontend folderu i pokreni komande:
+### Frontend
 
+Frontend se pokreće iz Angular projekta:
+
+```bash
+cd frontend/RS1_2024_25_angular_template
 npm install
-ng serve
+npm start
+```
 
+Angular aplikacija će se podrazumijevano pokrenuti na `http://localhost:4200`.
 
-**Testni nalozi se kreiraju automatski prilikom prvog pokretanja migracija.**
+## Testni nalozi
 
-Uloga	            Username	Email	             Lozinka
-****************************************************************
-Administrator	    adilAdmin	  —	                 password
-Korisnik	        adilUser	adil+1@edu.fit.ba	 password
+Testni nalozi se kreiraju automatski prilikom prvog pokretanja migracija.
 
+| Uloga | Username | Email | Lozinka |
+| --- | --- | --- | --- |
+| Administrator | `adilAdmin` | - | `password` |
+| Korisnik | `adilUser` | `adil+1@edu.fit.ba` | `password` |
 
+## Autor
 
-Ime i prezime: Izel Repuh
-
-Godina studija: 3. godina
-
-Predmet: RS1 – Razvoj softvera 1
-
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+- Ime i prezime: Izel Repuh
+- Godina studija: 3. godina
+- Predmet: RS1 - Razvoj softvera 1

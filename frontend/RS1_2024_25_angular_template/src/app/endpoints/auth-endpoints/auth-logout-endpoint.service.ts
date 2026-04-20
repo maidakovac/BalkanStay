@@ -24,7 +24,7 @@ export class AuthLogoutEndpointService implements MyBaseEndpointAsync<void, void
           observer.complete();
         },
         error: (error) => {
-          console.error('Error during logout:', error);
+          appError('Error during logout:', error);
           observer.error(error);
           this.authService.setLoggedInUser(null); // Uklanja token iz localStorage
         }

@@ -132,11 +132,11 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
   k2_Preuzmi() {
     if (this.isLoading || !this.hasMoreData || this.isFiltered) {
-      console.log('Skipping load:', { isLoading: this.isLoading, hasMoreData: this.hasMoreData, isFiltered: this.isFiltered });
+      appLog('Skipping load:', { isLoading: this.isLoading, hasMoreData: this.hasMoreData, isFiltered: this.isFiltered });
       return;
     }
 
-    console.log(`Loading page ${this.page} with ${this.pageSize} items per page`);
+    appLog(`Loading page ${this.page} with ${this.pageSize} items per page`);
     this.isLoading = true;
 
 
@@ -158,17 +158,17 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
             const pageApartments = response.slice(startIndex, endIndex);
 
-            console.log(`Loaded ${pageApartments.length} apartments for page ${this.page}`);
+            appLog(`Loaded ${pageApartments.length} apartments for page ${this.page}`);
             this.sviApartmani = [...this.sviApartmani, ...pageApartments];
             this.filtriraniApartmani = [...this.sviApartmani];
             this.page++;
 
             if (this.sviApartmani.length >= this.totalApartments) {
               this.hasMoreData = false;
-              console.log('Reached end of data');
+              appLog('Reached end of data');
             }
           } else {
-            console.log('No more data to load');
+            appLog('No more data to load');
             this.hasMoreData = false;
           }
 
@@ -177,7 +177,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
         },
         (error) => {
-          console.error("API Request Failed:", error);
+          appError("API Request Failed:", error);
           this.isLoading = false;
           this.hasMoreData = false;
         }
@@ -187,7 +187,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
   setupIntersectionObserver() {
     if (!this.scrollAnchor || this.scrollAnchor.nativeElement.__observerSet) {
-      console.log('Observer already set or scroll anchor not found');
+      appLog('Observer already set or scroll anchor not found');
       return;
     }
 
@@ -196,7 +196,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !this.isLoading && this.hasMoreData) {
-          console.log('Scroll anchor intersected, loading more data');
+          appLog('Scroll anchor intersected, loading more data');
           this.k2_Preuzmi();
         }
       },
@@ -217,7 +217,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
         this.sviGradovi = response;
       },
       (error) => {
-        console.error("❌ API Request Failed:", error);
+        appError("❌ API Request Failed:", error);
       }
     );
   }
@@ -240,7 +240,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
     const searchTerm = this.traziVrijednost.trim().toLowerCase();
 
     if (!searchTerm || !this.checkInDate || !this.checkOutDate) {
-      console.warn("Molimo popunite sva polja pre pretrage.");
+      appWarn("Molimo popunite sva polja pre pretrage.");
       return;
     }
 

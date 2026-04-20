@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { MyAuthService, RegisterRequest } from '../../../services/auth-services/my-auth.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-register',
@@ -13,6 +14,8 @@ import { TranslateService } from '@ngx-translate/core';
 export class RegisterComponent {
   registerForm: FormGroup;
   errorMessage: string = '';
+  submitted = false;
+  isRegistering = false;
 
   constructor(
     private router: Router,
@@ -31,7 +34,17 @@ export class RegisterComponent {
   }
 
   onRegister() {
-    if (this.registerForm.invalid) return;
+    if (this.isRegistering) {
+      return;
+    }
+
+    this.submitted = true;
+    this.errorMessage = '';
+
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      return;
+    }
 
     const selectedRole = this.registerForm.get('role')?.value;
 
@@ -42,9 +55,15 @@ export class RegisterComponent {
       isAdmin: false // Ne dozvoljavamo registraciju kao admin
     };
 
-    this.authService.register(registerData).subscribe({
+    this.isRegistering = true;
+
+    this.authService.register(registerData)
+      .pipe(finalize(() => {
+        this.isRegistering = false;
+      }))
+      .subscribe({
       next: (response) => {
-        console.log('Registration successful:', response);
+        appLog('Registration successful:', response);
         this.router.navigateByUrl('/auth/login');
       },
       error: (error) => {
@@ -53,6 +72,41 @@ export class RegisterComponent {
         });
       }
     });
+  }
+
+  getFieldError(fieldName: string): string {
+    const field = this.registerForm.get(fieldName);
+
+    if (!field || !(field.touched || this.submitted)) {
+      return '';
+    }
+
+    if (field.hasError('required')) {
+      switch (fieldName) {
+        case 'firstName':
+          return this.translate.instant('REGISTER.FIRST_NAME_REQUIRED');
+        case 'lastName':
+          return this.translate.instant('REGISTER.LAST_NAME_REQUIRED');
+        case 'userName':
+          return this.translate.instant('REGISTER.USERNAME_REQUIRED');
+        case 'email':
+          return this.translate.instant('REGISTER.EMAIL_REQUIRED');
+        case 'password':
+          return this.translate.instant('REGISTER.PASSWORD_REQUIRED');
+        case 'role':
+          return this.translate.instant('REGISTER.ROLE_REQUIRED');
+      }
+    }
+
+    if (fieldName === 'email' && field.hasError('email')) {
+      return this.translate.instant('REGISTER.INVALID_EMAIL');
+    }
+
+    if (fieldName === 'password' && field.hasError('minlength')) {
+      return this.translate.instant('REGISTER.INVALID_PASSWORD');
+    }
+
+    return '';
   }
 
 

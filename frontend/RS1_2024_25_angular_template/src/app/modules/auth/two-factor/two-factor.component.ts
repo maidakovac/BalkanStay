@@ -29,13 +29,13 @@ export class TwoFactorComponent {
       try {
         const parsedAuthInfo = JSON.parse(authInfo);
         this.userId = parsedAuthInfo.userId;
-        console.log('🟢 Loaded userId for 2FA:', this.userId);
+        appLog('🟢 Loaded userId for 2FA:', this.userId);
       } catch (error) {
-        console.error('❌ Error parsing authinfo from localStorage:', error);
+        appError('❌ Error parsing authinfo from localStorage:', error);
         this.errorMessage = 'User ID is missing. Please log in again.';
       }
     } else {
-      console.error('❌ No authinfo found in localStorage!');
+      appError('❌ No authinfo found in localStorage!');
       this.errorMessage = 'User ID is missing. Please log in again.';
     }
   }
@@ -43,18 +43,18 @@ export class TwoFactorComponent {
   verify2FA(): void {
     if (!this.code || !this.userId) {
       this.errorMessage = 'Please enter the 2FA code';
-      console.error('❌ 2FA verification failed: Missing code or userId');
+      appError('❌ 2FA verification failed: Missing code or userId');
       return;
     }
 
-    console.log('🔐 Sending 2FA verification:', { userId: this.userId, token: this.code });
+    appLog('🔐 Sending 2FA verification:', { userId: this.userId, token: this.code });
 
     this.http.post<TwoFactorResponse>('http://localhost:8000/auth/verify-2fa', {
       userId: this.userId,
       token: this.code
     }).subscribe({
       next: (response) => {
-        console.log('✅ 2FA verification successful, received token:', response.token);
+        appLog('✅ 2FA verification successful, received token:', response.token);
         localStorage.setItem('my-auth-token', JSON.stringify(response));
 
         const role = response.myAuthInfo;
@@ -70,7 +70,7 @@ export class TwoFactorComponent {
       },
       error: (error: any) => {
         this.errorMessage = 'Invalid 2FA code';
-        console.error('❌ 2FA error:', error);
+        appError('❌ 2FA error:', error);
       }
     });
   }
@@ -78,18 +78,18 @@ export class TwoFactorComponent {
   reset2FA(): void {
     if (!this.userId || this.userId <= 0) {
       this.errorMessage = 'Invalid User ID. Please log in again.';
-      console.error('❌ 2FA reset failed: Invalid userId', this.userId);
+      appError('❌ 2FA reset failed: Invalid userId', this.userId);
       return;
     }
 
-    console.log('🔄 Requesting 2FA reset for user:', this.userId);
+    appLog('🔄 Requesting 2FA reset for user:', this.userId);
 
     this.http.post<TwoFactorResponse>(
       'http://localhost:8000/auth/reset-2fa',
       { userId: this.userId, token: '' }
     ).subscribe({
       next: (response) => {
-        console.log('🔄 2FA reset successful:', response);
+        appLog('🔄 2FA reset successful:', response);
 
         if (response.token) {
           localStorage.setItem('2fa-token', response.token);
@@ -99,7 +99,7 @@ export class TwoFactorComponent {
         alert('A new 2FA code has been sent to your email.');
       },
       error: (error: any) => {
-        console.error('❌ Error resetting 2FA:', error);
+        appError('❌ Error resetting 2FA:', error);
         this.errorMessage = error.error?.message || 'Failed to reset 2FA. Please try again.';
       }
     });

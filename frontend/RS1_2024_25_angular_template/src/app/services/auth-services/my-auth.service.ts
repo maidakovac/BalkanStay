@@ -76,9 +76,9 @@ export class MyAuthService {
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
-      console.error('Client-side error:', error.error.message);
+      appError('Client-side error:', error.error.message);
     } else {
-      console.error(`Server-side error: ${error.status}, Message: ${error.error?.message || error.message}`);
+      appError(`Server-side error: ${error.status}, Message: ${error.error?.message || error.message}`);
     }
     return throwError(() => new Error(error.error?.message || 'Something went wrong. Please try again.'));
   }

@@ -36,7 +36,7 @@ export class Cities1Component implements OnInit {
   fetchCities(): void {
     this.cityGetService.handleAsync().subscribe({
       next: (data) => (this.cities = data),
-      error: (err) => console.error('Error fetching cities1:', err)
+      error: (err) => appError('Error fetching cities1:', err)
     });
   }
 
@@ -71,7 +71,7 @@ export class Cities1Component implements OnInit {
 
     this.cityDeleteService.handleAsync(id).subscribe({
       next: () => {
-        console.log(`City with ID ${id} deleted successfully`);
+        appLog(`City with ID ${id} deleted successfully`);
         this.cities = this.cities.filter(city => city.id !== id); // Uklanjanje iz lokalne liste
         this.snackbarHelper.showMessageWithAction(
           'Obrisan city',
@@ -81,7 +81,7 @@ export class Cities1Component implements OnInit {
           }
         );
       },
-      error: (err) => console.error('Error deleting city:', err)
+      error: (err) => appError('Error deleting city:', err)
     });
   }
 
@@ -97,11 +97,11 @@ export class Cities1Component implements OnInit {
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        console.log('Korisnik je potvrdio brisanje');
+        appLog('Korisnik je potvrdio brisanje');
         // Pozovite servis ili izvršite logiku za brisanje
         this.deleteCity(id);
       } else {
-        console.log('Korisnik je otkazao brisanje');
+        appLog('Korisnik je otkazao brisanje');
       }
     });
   }

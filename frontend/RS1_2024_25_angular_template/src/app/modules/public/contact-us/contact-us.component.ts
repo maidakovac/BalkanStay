@@ -41,7 +41,7 @@ export class ContactUsComponent implements OnInit {
     this.googleMapsLoader.load().then(() => {
       this.isGoogleMapsLoaded = true;
     }).catch((error) => {
-      console.error('Error loading Google Maps:', error);
+      appError('Error loading Google Maps:', error);
       this.isGoogleMapsLoaded = false;
     });
     
@@ -52,7 +52,7 @@ export class ContactUsComponent implements OnInit {
         this.filteredCountries = this.countries; // Inicijalno prikaži sve države
       },
       error: (err) => {
-        console.error('Error loading countries from backend:', err);
+        appError('Error loading countries from backend:', err);
         // Fallback na hardcodirane balkanske zemlje ako backend ne radi
         this.countries = ['Albania', 'Bosnia and Herzegovina', 'Bulgaria', 'Croatia', 'Greece', 'Kosovo', 'Montenegro', 'North Macedonia', 'Romania', 'Serbia', 'Slovenia', 'Turkey'].sort();
         this.filteredCountries = this.countries;
@@ -103,7 +103,7 @@ export class ContactUsComponent implements OnInit {
 
       this.contactService.sendMessage(formData).subscribe({
         next: (response) => {
-          console.log("Message sent successfully!", response);
+          appLog("Message sent successfully!", response);
           this.messageStatus = this.translate.instant('CONTACT.MESSAGE_SUCCESS');
           this.messageError = "";
           form.reset();
@@ -111,7 +111,7 @@ export class ContactUsComponent implements OnInit {
           this.isValidCountry = false;
         },
         error: (err) => {
-          console.error("Error sending message:", err);
+          appError("Error sending message:", err);
           this.messageError = this.translate.instant('CONTACT.MESSAGE_ERROR');
           this.messageStatus = "";
         },
