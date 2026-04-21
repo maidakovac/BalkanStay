@@ -390,6 +390,13 @@ FodyWeavers.xsd
 .vibe/
 .windsurf/
 .zencoder/
+.claude/
+.codebuddy/
+.commandcode/
+.continue/
+.cortex/
 
+
+skills/
 
 .DS_Store
