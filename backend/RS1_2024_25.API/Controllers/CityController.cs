@@ -89,7 +89,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (city == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             _DbContext.Cities.Remove(city);
@@ -136,7 +136,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedCity == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             updatedCity.Name = city.Name;

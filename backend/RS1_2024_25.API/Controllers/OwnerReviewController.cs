@@ -54,7 +54,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (ownerReview == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             _DbContext.OwnerReviews.Remove(ownerReview);
@@ -95,7 +95,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedOwnerReview == null)
             {
-                return BadRequest();
+                return NotFound();
             }
             updatedOwnerReview.OwnerReviewID = x.OwnerReviewID;
             updatedOwnerReview.Rating = x.Rating;

@@ -185,7 +185,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (apartment == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             if (!authInfo.IsAdmin && (!authInfo.isOwner || apartment.AccountID != authInfo.UserId))
@@ -246,7 +246,7 @@ namespace RS1_2024_25.API.Controllers
 
             if(updatedApartment == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             if (!authInfo.IsAdmin && (!authInfo.isOwner || updatedApartment.AccountID != authInfo.UserId))

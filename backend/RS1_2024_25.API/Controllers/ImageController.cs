@@ -56,7 +56,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (image == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             _DbContext.Images.Remove(image);
@@ -95,7 +95,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedImage == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             updatedImage.ImageID = x.ImageID;

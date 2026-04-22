@@ -45,7 +45,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (apartmentAmenity == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             _DbContext.ApartmentAmenities.Remove(apartmentAmenity);
@@ -76,7 +76,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedApartmentAmenity == null)
             {
-                return BadRequest();
+                return NotFound();
             }
             updatedApartmentAmenity.ApartmentAmenityID = apartmentAmenity.ApartmentAmenityID;
             updatedApartmentAmenity.ApartmentId = apartmentAmenity.ApartmentId;

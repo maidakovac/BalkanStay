@@ -81,7 +81,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (review == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             if (!authInfo.IsAdmin && review.AccountID != authInfo.UserId)
@@ -136,7 +136,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedReview == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             if (!authInfo.IsAdmin && updatedReview.AccountID != authInfo.UserId)

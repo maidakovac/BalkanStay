@@ -71,7 +71,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (favorite == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             if (!authInfo.IsAdmin && favorite.AccountID != authInfo.UserId)
@@ -121,7 +121,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedFavorite == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             if (!authInfo.IsAdmin && updatedFavorite.AccountID != authInfo.UserId)

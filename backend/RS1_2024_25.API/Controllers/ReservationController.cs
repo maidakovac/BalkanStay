@@ -261,7 +261,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (reservation == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             if (!authInfo.IsAdmin && reservation.AccountID != authInfo.UserId)
@@ -351,7 +351,7 @@ namespace RS1_2024_25.API.Controllers
             var updatedReservation = _DbContext.Reservations.Find(x.ReservationID);
             if (updatedReservation == null)
             {
-                return BadRequest("Reservation not found");
+                return NotFound("Reservation not found");
             }
 
             if (!authInfo.IsAdmin && updatedReservation.AccountID != authInfo.UserId)

@@ -98,7 +98,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (apartmentImage == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             _DbContext.ApartmentImages.Remove(apartmentImage);
@@ -136,7 +136,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedApartmentImage == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             updatedApartmentImage.ApartmentImageID=x.ApartmentImageID;

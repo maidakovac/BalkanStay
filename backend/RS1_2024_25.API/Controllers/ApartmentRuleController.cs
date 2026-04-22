@@ -46,7 +46,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (apartmentRule == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             _DbContext.ApartmentRules.Remove(apartmentRule);
@@ -77,7 +77,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedApartmentRule == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             updatedApartmentRule.ApartmentRuleID = x.ApartmentRuleID;

@@ -66,7 +66,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (owner == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             _DbContext.Owners.Remove(owner);
@@ -128,7 +128,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedOwner == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             updatedOwner.FirstName = x.FirstName;

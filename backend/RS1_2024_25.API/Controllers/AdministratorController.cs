@@ -44,7 +44,7 @@ namespace RS1_2024_25.API.Controllers
             var administrator = _DbContext.Administrators.Find(AccountID);
 
             if (administrator == null)
-                return BadRequest();
+                return NotFound();
 
             _DbContext.Administrators.Remove(administrator);
             _DbContext.SaveChanges();
@@ -79,7 +79,7 @@ namespace RS1_2024_25.API.Controllers
             var administrator = _DbContext.Administrators.Find(adminVM.AccountID);
 
             if (administrator == null)
-                return BadRequest();
+                return NotFound();
 
             administrator.Username = adminVM.Username;
             administrator.Email = adminVM.Email;

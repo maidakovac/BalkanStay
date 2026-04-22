@@ -73,7 +73,7 @@ namespace RS1_2024_25.API.Controllers
             var authInfo = _authService.GetAuthInfo();
 
             if (user == null)
-                return BadRequest();
+                return NotFound();
 
             if (!authInfo.IsAdmin && authInfo.UserId != AccountId)
                 return Forbid();
@@ -130,7 +130,7 @@ namespace RS1_2024_25.API.Controllers
             var user = _DbContext.Users.Find(targetAccountId);
 
             if (user == null)
-                return BadRequest();
+                return NotFound();
 
             if (!authInfo.IsAdmin && authInfo.UserId != targetAccountId)
                 return Forbid();

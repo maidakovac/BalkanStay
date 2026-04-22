@@ -53,7 +53,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (toiletry == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             _DbContext.Toiletries.Remove(toiletry);
@@ -83,7 +83,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedToiletry == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             updatedToiletry.ToiletryID = toiletry.ToiletryID;

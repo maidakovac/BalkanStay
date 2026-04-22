@@ -48,7 +48,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (rule == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             _DbContext.Rules.Remove(rule);
@@ -78,7 +78,7 @@ namespace RS1_2024_25.API.Controllers
 
             if (updatedRule == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
             updatedRule.RuleID = x.RuleID;
