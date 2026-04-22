@@ -397,6 +397,23 @@ FodyWeavers.xsd
 .cortex/
 
 
-skills/
 
+# VS Code
+.vscode/
+
+# Node
+node_modules/
+dist/
+
+# Logs
+*.log
+
+# OS
 .DS_Store
+
+# Env
+.env
+
+# Custom
+skills/
+skills-lock.json
