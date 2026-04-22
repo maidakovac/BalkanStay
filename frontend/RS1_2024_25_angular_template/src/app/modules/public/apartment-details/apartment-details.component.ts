@@ -17,6 +17,7 @@ import { Reservation } from '../../../models/reservation.model';
 export class ApartmentDetailsComponent implements OnInit, OnDestroy {
   apartmentId: number = 0;
   apartment: Apartment | null = null;
+  guestCount: number = 2;
   loading: boolean = false;
   errorMessage: string | null = null;
   selectedImage: string = '';
@@ -225,6 +226,7 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
     this.apartmentService.getApartmentById(this.apartmentId).subscribe(
       (response) => {
         this.apartment = response;
+        this.setGuestCount();
         this.loading = false;
         appLog("Apartment data loaded:", this.apartment);
 
@@ -247,6 +249,33 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
         this.loading = false;
       }
     );
+  }
+
+  private setGuestCount(): void {
+    if (!this.apartment?.cityName) {
+      this.guestCount = 2;
+      return;
+    }
+
+    this.apartmentService.getApartments().subscribe({
+      next: (apartments) => {
+        const cityApartments = apartments
+          .filter(apartment => apartment.cityName === this.apartment?.cityName)
+          .sort((a, b) => a.apartmentId - b.apartmentId);
+
+        const apartmentIndex = cityApartments.findIndex(
+          apartment => apartment.apartmentId === this.apartmentId
+        );
+
+        const guestOptions = [2, 4, 6];
+        const safeIndex = apartmentIndex >= 0 ? apartmentIndex : 0;
+        this.guestCount = guestOptions[safeIndex % guestOptions.length];
+      },
+      error: (error) => {
+        appError('Error fetching apartments for guest count:', error);
+        this.guestCount = 2;
+      }
+    });
   }
 
   checkIfUserHasStayed(): void {

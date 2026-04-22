@@ -11,6 +11,10 @@ export class ApartmentService {
 
   constructor(private http: HttpClient) { }
 
+  getApartments(): Observable<Apartment[]> {
+    return this.http.get<Apartment[]>(`${this.apiUrl}/Get`);
+  }
+
   getApartmentById(id: number): Observable<Apartment> {
     return this.http.get<Apartment>(`${this.apiUrl}/GetById/${id}`);
   }

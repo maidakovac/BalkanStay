@@ -113,6 +113,7 @@
 
   "APARTMENT_DETAILS": {
     "PER_NIGHT": "po noćenju",
+    "NUMBER_OF_GUESTS": "Broj gostiju",
     "AMENITIES": "SADRŽAJI",
     "TOILETRIES": "TOALETNI PRIBOR",
     "RULES": "PRAVILA",

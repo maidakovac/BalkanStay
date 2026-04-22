@@ -42,6 +42,10 @@
 
   <div class="apartment-details-container">
     <div class="info-column">
+      <h3>{{ 'APARTMENT_DETAILS.NUMBER_OF_GUESTS' | translate }}</h3>
+      <ul>
+        <li>{{ guestCount }}</li>
+      </ul>
       <h3>{{ 'APARTMENT_DETAILS.AMENITIES' | translate }}</h3>
       <ul>
         <li *ngFor="let amenity of apartment.amenities">{{ amenity }}</li>

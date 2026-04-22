@@ -112,6 +112,7 @@
 
   "APARTMENT_DETAILS": {
     "PER_NIGHT": "per night",
+    "NUMBER_OF_GUESTS": "Number of guests",
     "AMENITIES": "AMENITIES",
     "TOILETRIES": "TOILETRIES",
     "RULES": "RULES",
