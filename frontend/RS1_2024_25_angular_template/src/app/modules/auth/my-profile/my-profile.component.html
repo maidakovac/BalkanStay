@@ -95,53 +95,53 @@
 
         <!-- Filter Form -->
         <div class="filter-section">
-          <h3>Filter Reservations</h3>
+          <h3>{{ 'MY_PROFILE.FILTER_RESERVATIONS' | translate }}</h3>
           <form [formGroup]="filterForm" (ngSubmit)="applyFilter()">
             <div class="filter-row">
               <div class="filter-group">
-                <label for="filterApartmentName">Apartment:</label>
+                <label for="filterApartmentName">{{ 'MY_PROFILE.FILTER_APARTMENT' | translate }}</label>
                 <select id="filterApartmentName" formControlName="filterApartmentName" class="form-control">
-                  <option value="">All Apartments</option>
+                  <option value="">{{ 'MY_PROFILE.FILTER_ALL_APARTMENTS' | translate }}</option>
                   <option *ngFor="let apartmentName of filterApartmentNames" [value]="apartmentName">
                     {{ apartmentName }}
                   </option>
                 </select>
                 <div *ngIf="filterApartmentNames.length === 0" class="filter-hint">
-                  No apartments available
+                  {{ 'MY_PROFILE.FILTER_NO_APARTMENTS' | translate }}
                 </div>
               </div>
               <div class="filter-group">
-                <label for="filterCityName">City:</label>
+                <label for="filterCityName">{{ 'MY_PROFILE.FILTER_CITY' | translate }}</label>
                 <select id="filterCityName" formControlName="filterCityName" class="form-control">
-                  <option value="">All Cities</option>
+                  <option value="">{{ 'MY_PROFILE.FILTER_ALL_CITIES' | translate }}</option>
                   <option *ngFor="let cityName of filterCityNames" [value]="cityName">
                     {{ cityName }}
                   </option>
                 </select>
                 <div *ngIf="filterCityNames.length === 0" class="filter-hint">
-                  No cities available
+                  {{ 'MY_PROFILE.FILTER_NO_CITIES' | translate }}
                 </div>
               </div>
               <div class="filter-group">
-                <label for="filterStatus">Status:</label>
+                <label for="filterStatus">{{ 'MY_PROFILE.FILTER_STATUS' | translate }}</label>
                 <select id="filterStatus" formControlName="filterStatus" class="form-control">
-                  <option value="">All</option>
-                  <option value="true">Active</option>
-                  <option value="false">Cancelled</option>
+                  <option value="">{{ 'MY_PROFILE.FILTER_ALL' | translate }}</option>
+                  <option value="true">{{ 'MY_PROFILE.ACTIVE' | translate }}</option>
+                  <option value="false">{{ 'MY_PROFILE.CANCELLED' | translate }}</option>
                 </select>
               </div>
               <div class="filter-group">
-                <label for="filterCheckInDate">Check In Date From:</label>
+                <label for="filterCheckInDate">{{ 'MY_PROFILE.FILTER_CHECK_IN_FROM' | translate }}</label>
                 <input type="date" id="filterCheckInDate" formControlName="filterCheckInDate" class="form-control">
               </div>
               <div class="filter-group">
-                <label for="filterCheckOutDate">Check Out Date To:</label>
+                <label for="filterCheckOutDate">{{ 'MY_PROFILE.FILTER_CHECK_OUT_TO' | translate }}</label>
                 <input type="date" id="filterCheckOutDate" formControlName="filterCheckOutDate" class="form-control">
               </div>
             </div>
             <div class="filter-actions">
-              <button type="submit" class="btn btn-primary">Apply Filter</button>
-              <button type="button" class="btn btn-secondary" (click)="resetFilter()">Reset</button>
+              <button type="submit" class="btn btn-primary">{{ 'MY_PROFILE.APPLY_FILTER' | translate }}</button>
+              <button type="button" class="btn btn-secondary" (click)="resetFilter()">{{ 'MY_PROFILE.RESET' | translate }}</button>
             </div>
           </form>
         </div>
@@ -152,14 +152,14 @@
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Apartment</th>
-                <th>City</th>
-                <th>Check In Date</th>
-                <th>Check Out Date</th>
-                <th>Status</th>
+                <th>{{ 'MY_PROFILE.FILTER_APARTMENT_SHORT' | translate }}</th>
+                <th>{{ 'MY_PROFILE.FILTER_CITY_SHORT' | translate }}</th>
+                <th>{{ 'MY_PROFILE.CHECK_IN_DATE' | translate }}</th>
+                <th>{{ 'MY_PROFILE.CHECK_OUT_DATE' | translate }}</th>
+                <th>{{ 'MY_PROFILE.FILTER_STATUS' | translate }}</th>
                 <th>Username</th>
                 <th>Email</th>
-                <th>Actions</th>
+                <th>{{ 'MY_PROFILE.ACTIONS' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -171,19 +171,19 @@
                 <td>{{ reservation.endDate | date:'short' }}</td>
                 <td>
                   <span [class]="reservation.status ? 'status-active' : 'status-cancelled'">
-                    {{ reservation.status ? 'Active' : 'Cancelled' }}
+                    {{ reservation.status ? ('MY_PROFILE.ACTIVE' | translate) : ('MY_PROFILE.CANCELLED' | translate) }}
                   </span>
                 </td>
                 <td>{{ reservation.username || '-' }}</td>
                 <td>{{ reservation.email || '-' }}</td>
                 <td class="actions-cell">
                   <button class="btn btn-sm btn-primary" (click)="openReservationModal(reservation)">
-                    <i class="fas fa-edit"></i> Edit
+                    <i class="fas fa-edit"></i> {{ 'MY_PROFILE.EDIT' | translate }}
                   </button>
                 </td>
               </tr>
               <tr *ngIf="filteredReservations.length === 0">
-                <td colspan="9" class="no-data">No reservations found</td>
+                <td colspan="9" class="no-data">{{ 'MY_PROFILE.NO_RESERVATIONS_FOUND' | translate }}</td>
               </tr>
             </tbody>
           </table>

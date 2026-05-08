@@ -6,6 +6,7 @@ import {ReviewService} from '../../../services/review/review.service';
 import { MyAuthService } from '../../../services/auth-services/my-auth.service';
 import { HttpClient } from '@angular/common/http';
 import { Reservation } from '../../../models/reservation.model';
+import { TranslateService } from '@ngx-translate/core';
 
 
 @Component({
@@ -31,6 +32,76 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
   isDragging: boolean = false;
   lastPanPoint: { x: number; y: number } = { x: 0, y: 0 };
   private apiUrl = 'http://localhost:8000/Reservation';
+  private readonly amenitiesTranslations: Record<string, string> = {
+    'Besplatan parking': 'Free parking',
+    'Klima uređaj': 'Air conditioning',
+    'Veš mašina': 'Washing machine',
+    'Pogled s terase': 'Terrace view',
+    'Bazen': 'Pool',
+    'Sauna': 'Sauna'
+  };
+  private readonly rulesTranslations: Record<string, string> = {
+    'Zabranjeno pusenje': 'No smoking',
+    'Zabranjene zabave': 'No parties',
+    'Dozvoljeni ljubimci': 'Pets allowed',
+    'Zabranjeno prekoracenje kapaciteta osoba': 'No exceeding guest capacity',
+    'Zabranjeno NESTO': 'Restricted'
+  };
+  private readonly toiletriesTranslations: Record<string, string> = {
+    'Sapun': 'Soap',
+    'Šampon': 'Shampoo',
+    'Regenerator': 'Conditioner',
+    'Fen': 'Hair dryer',
+    'Peškiri': 'Towels'
+  };
+  private readonly descriptionTranslations: Record<string, string> = {
+    'A stylish and modern apartment in a prime location, perfect for travelers.': 'Moderan i elegantan apartman na odličnoj lokaciji, idealan za putnike.',
+    'Charming apartment near Baščaršija with traditional decor.': 'Šarmantan apartman blizu Baščaršije s tradicionalnim uređenjem.',
+    'Modern apartment with a beautiful city view.': 'Moderan apartman sa prelijepim pogledom na grad.',
+    'A cozy and charming space with elegant decor.': 'Ugodan i šarmantan prostor sa elegantnim uređenjem.',
+    'Stunning apartment with a direct view of the Old Bridge.': 'Prelijep apartman sa direktnim pogledom na Stari most.',
+    'Quiet and relaxing stay in the heart of Herzegovina.': 'Miran i opuštajući boravak u srcu Hercegovine.',
+    'Bright and spacious apartment with plenty of natural light.': 'Svijetao i prostran apartman sa mnogo prirodnog svjetla.',
+    'Apartment next to the famous Pannonian Lakes.': 'Apartman pored poznatih Panonskih jezera.',
+    'Well-furnished and comfortable apartment for travelers.': 'Dobro opremljen i udoban apartman za putnike.',
+    'A luxury apartment with high-end amenities.': 'Luksuzan apartman sa vrhunskim sadržajima.',
+    'Penthouse with a skyline view of Zagreb.': 'Penthouse sa panoramskim pogledom na Zagreb.',
+    'Charming old town apartment near historical landmarks.': 'Šarmantan apartman u starom gradu blizu historijskih znamenitosti.',
+    'A luxurious apartment right by the Adriatic Sea.': 'Luksuzan apartman tik uz Jadransko more.',
+    'Beautiful apartment overlooking the Rijeka harbor.': 'Prelijep apartman s pogledom na riječku luku.',
+    'Stay in an elegant historic coastal apartment.': 'Boravite u elegantnom historijskom priobalnom apartmanu.',
+    'A cozy retreat with a breathtaking mountain view.': 'Ugodno utočište sa zadivljujućim pogledom na planine.',
+    'Apartment next to the famous Pula Arena.': 'Apartman pored poznate Pulske arene.',
+    'Enjoy the Adriatic coast in this beachfront apartment.': 'Uživajte na jadranskoj obali u ovom apartmanu uz plažu.',
+    'Modern apartment in the city center.': 'Moderan apartman u centru grada.',
+    'Relaxing stay by the Sava River.': 'Opuštajući boravak uz rijeku Savu.',
+    'A unique apartment in the famous bohemian quarter.': 'Jedinstven apartman u poznatoj boemskoj četvrti.',
+    'Modern loft in the heart of the city.': 'Moderan loft u srcu grada.',
+    'Stay next to the historical Petrovaradin Fortress.': 'Boravite pored historijske Petrovaradinske tvrđave.',
+    'Relax by the beautiful Danube River.': 'Odmorite uz prelijepu rijeku Dunav.',
+    'Stay in a beautifully restored historic building.': 'Boravite u prelijepo obnovljenoj historijskoj zgradi.',
+    'Perfect location next to the iconic Stone Bridge.': 'Savršena lokacija pored ikoničnog Kamenog mosta.',
+    'Spacious and elegant suite in the city center.': 'Prostran i elegantan apartman u centru grada.',
+    'Stunning views of Lake Ohrid.': 'Predivan pogled na Ohridsko jezero.',
+    "Charming apartment in Ohrid's historic center.": 'Šarmantan apartman u historijskom centru Ohrida.',
+    'High-end suite with a private balcony and lake view.': 'Vrhunski apartman sa privatnim balkonom i pogledom na jezero.',
+    'Penthouse apartment in the heart of Sofia.': 'Penthouse apartman u srcu Sofije.',
+    'Modern loft in downtown Sofia.': 'Moderan loft u centru Sofije.',
+    'Premium business-class apartment.': 'Premium apartman poslovne klase.',
+    'Beachfront apartment in Varna.': 'Apartman uz plažu u Varni.',
+    'Luxury retreat near Varna Beach.': 'Luksuzno utočište u blizini plaže u Varni.',
+    'Cozy apartment near Varna Cathedral.': 'Ugodan apartman blizu Varna katedrale.',
+    'Luxury stay near the Budva beaches.': 'Luksuzan boravak blizu budvanskih plaža.',
+    'Modern apartment overlooking the Adriatic Sea.': 'Moderan apartman s pogledom na Jadransko more.',
+    'Enjoy breathtaking bay views from this stunning apartment.': 'Uživajte u zadivljujućem pogledu na zaliv iz ovog prelijepog apartmana.',
+    'Modern loft in downtown Tirana.': 'Moderan loft u centru Tirane.',
+    'Beautiful beachfront apartment.': 'Prelijep apartman uz plažu.',
+    'Luxury apartment with a stunning harbor view.': 'Luksuzan apartman sa zadivljujućim pogledom na luku.',
+    'Amazing view of the iconic White Tower.': 'Nevjerovatan pogled na ikonični Bijeli toranj.',
+    'Exclusive penthouse with panoramic views.': 'Ekskluzivan penthouse sa panoramskim pogledom.',
+    'Modern apartment in the heart of Patras.': 'Moderan apartman u srcu Patrasa.',
+    'Luxury stay with direct beach access.': 'Luksuzan boravak sa direktnim pristupom plaži.'
+  };
 
 
 
@@ -39,7 +110,8 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
     private apartmentService: ApartmentService,
     private reviewService: ReviewService,
     private authService: MyAuthService,
-    private http: HttpClient
+    private http: HttpClient,
+    private translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -55,6 +127,38 @@ export class ApartmentDetailsComponent implements OnInit, OnDestroy {
         this.errorMessage = 'Invalid apartment ID';
       }
     });
+  }
+
+  private isEnglishLanguage(): boolean {
+    return this.translate.currentLang === 'en';
+  }
+
+  translateAmenity(amenity: string): string {
+    if (!this.isEnglishLanguage()) {
+      return amenity;
+    }
+    return this.amenitiesTranslations[amenity] || amenity;
+  }
+
+  translateRule(rule: string): string {
+    if (!this.isEnglishLanguage()) {
+      return rule;
+    }
+    return this.rulesTranslations[rule] || rule;
+  }
+
+  translateToiletry(toiletry: string): string {
+    if (!this.isEnglishLanguage()) {
+      return toiletry;
+    }
+    return this.toiletriesTranslations[toiletry] || toiletry;
+  }
+
+  translateDescription(description: string): string {
+    if (this.isEnglishLanguage()) {
+      return description;
+    }
+    return this.descriptionTranslations[description] || description;
   }
   isLoggedIn(): boolean {
     const loggedInUser = this.authService.getMyAuthInfo();

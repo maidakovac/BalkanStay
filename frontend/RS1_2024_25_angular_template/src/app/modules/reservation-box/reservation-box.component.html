@@ -1,10 +1,10 @@
 <div class="reservation-container">
 
-  <p class="avail">See availability</p>
+  <p class="avail">{{ 'RESERVATION_BOX.SEE_AVAILABILITY' | translate }}</p>
 
   <form [formGroup]="reservationForm" (ngSubmit)="submitReservation()" class="reservation-form" ngNoForm>
     <mat-form-field appearance="outline" class="date-picker-field">
-      <mat-label>Check In</mat-label>
+      <mat-label>{{ 'RESERVATION_BOX.CHECK_IN' | translate }}</mat-label>
       <input matInput [matDatepicker]="startPicker" formControlName="startDate" [min]="minDate" [matDatepickerFilter]="startDateFilter" (dateChange)="onStartDateChange($event.value)" [disabled]="isBusy">
       <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
       <mat-datepicker #startPicker></mat-datepicker>
@@ -12,7 +12,7 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="date-picker-field">
-      <mat-label>Check Out</mat-label>
+      <mat-label>{{ 'RESERVATION_BOX.CHECK_OUT' | translate }}</mat-label>
       <input matInput [matDatepicker]="endPicker" formControlName="endDate" [min]="minCheckOutDate" [max]="maxCheckOutDate" [matDatepickerFilter]="endDateFilter" [disabled]="isBusy">
       <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
       <mat-datepicker #endPicker></mat-datepicker>
@@ -24,8 +24,8 @@
     </div>
 
     <button type="submit" class="submit-btn" [disabled]="reservationForm.invalid || isBusy">
-      <span *ngIf="!isSubmittingReservation && !isProcessingPayment">Make a reservation</span>
-      <span *ngIf="isSubmittingReservation || isProcessingPayment">Please wait...</span>
+      <span *ngIf="!isSubmittingReservation && !isProcessingPayment">{{ 'RESERVATION_BOX.MAKE_RESERVATION' | translate }}</span>
+      <span *ngIf="isSubmittingReservation || isProcessingPayment">{{ 'RESERVATION_BOX.PLEASE_WAIT' | translate }}</span>
     </button>
   </form>
 
@@ -33,7 +33,7 @@
   <div *ngIf="confirmMode" class="modal-overlay" (click)="!isBusy && cancelConfirmation()">
     <div class="modal-content" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <h2>{{ modalStep === 1 ? 'Confirm your dates' : 'Choose payment' }}</h2>
+        <h2>{{ modalStep === 1 ? ('RESERVATION_BOX.CONFIRM_DATES' | translate) : ('RESERVATION_BOX.CHOOSE_PAYMENT' | translate) }}</h2>
         <button type="button" class="close-btn" (click)="cancelConfirmation()" [disabled]="isBusy" *ngIf="!isBusy">×</button>
       </div>
 
@@ -41,20 +41,23 @@
         <!-- Step 1: Confirm selected dates -->
         <div *ngIf="modalStep === 1" class="modal-step modal-step-1">
           <p class="confirm-text">
-            Please confirm your reservation from <b>{{ pendingStartDate | date:'dd-MM-yyyy' }}</b> to <b>{{ pendingEndDate | date:'dd-MM-yyyy' }}</b>.
+            {{ 'RESERVATION_BOX.CONFIRM_RESERVATION_DATES_PREFIX' | translate }}
+            <b>{{ pendingStartDate | date:'dd-MM-yyyy' }}</b>
+            {{ 'RESERVATION_BOX.CONFIRM_RESERVATION_DATES_MIDDLE' | translate }}
+            <b>{{ pendingEndDate | date:'dd-MM-yyyy' }}</b>.
           </p>
           <div class="price-summary" *ngIf="pricePerNight > 0">
             <div class="price-info">
               <div class="price-row">
-                <span>Price per night:</span>
+                <span>{{ 'RESERVATION_BOX.PRICE_PER_NIGHT' | translate }}</span>
                 <span>€{{ pricePerNight }}</span>
               </div>
               <div class="price-row">
-                <span>Number of nights:</span>
+                <span>{{ 'RESERVATION_BOX.NUMBER_OF_NIGHTS' | translate }}</span>
                 <span>{{ calculateNights() }}</span>
               </div>
               <div class="price-row total-price-row">
-                <span>Total amount:</span>
+                <span>{{ 'RESERVATION_BOX.TOTAL_AMOUNT' | translate }}</span>
                 <span class="total-price">€{{ calculateTotalPrice() }}</span>
               </div>
             </div>
@@ -63,28 +66,28 @@
 
         <!-- Step 2: Choose payment method -->
         <div *ngIf="modalStep === 2" class="modal-step modal-step-2">
-          <p class="payment-step-label">How would you like to pay?</p>
+          <p class="payment-step-label">{{ 'RESERVATION_BOX.HOW_TO_PAY' | translate }}</p>
           <div class="payment-method-options">
             <label class="payment-option" [class.selected]="paymentMethod === 'cash'">
               <input type="radio" name="paymentMethod" [value]="'cash'" [(ngModel)]="paymentMethod" (change)="setPaymentMethod('cash')" [disabled]="isBusy">
               <span class="option-content">
-                <span class="option-title">Pay on arrival (cash)</span>
-                <span class="option-desc">Pay when you arrive at the property</span>
+                <span class="option-title">{{ 'RESERVATION_BOX.PAY_ON_ARRIVAL' | translate }}</span>
+                <span class="option-desc">{{ 'RESERVATION_BOX.PAY_ON_ARRIVAL_DESC' | translate }}</span>
               </span>
             </label>
             <label class="payment-option" [class.selected]="paymentMethod === 'card'">
               <input type="radio" name="paymentMethod" [value]="'card'" [(ngModel)]="paymentMethod" (change)="setPaymentMethod('card')" [disabled]="isBusy">
               <span class="option-content">
-                <span class="option-title">Pay now with card</span>
-                <span class="option-desc">Pay securely with your card now</span>
+                <span class="option-title">{{ 'RESERVATION_BOX.PAY_NOW_CARD' | translate }}</span>
+                <span class="option-desc">{{ 'RESERVATION_BOX.PAY_NOW_CARD_DESC' | translate }}</span>
               </span>
             </label>
           </div>
 
           <div *ngIf="paymentMethod === 'card'" class="payment-form-container">
-            <h4 class="payment-title">Card details</h4>
+            <h4 class="payment-title">{{ 'RESERVATION_BOX.CARD_DETAILS' | translate }}</h4>
             <div id="card-element" #cardElement></div>
-            <div *ngIf="isInitializingPayment" class="payment-step-label">Preparing secure payment form...</div>
+            <div *ngIf="isInitializingPayment" class="payment-step-label">{{ 'RESERVATION_BOX.PREPARING_SECURE_FORM' | translate }}</div>
             <div *ngIf="paymentError" class="payment-error">{{ paymentError }}</div>
           </div>
         </div>
@@ -92,19 +95,19 @@
 
       <div class="modal-footer">
         <ng-container *ngIf="modalStep === 1">
-          <button type="button" class="cancel-btn" (click)="cancelConfirmation()" [disabled]="isBusy">Cancel</button>
-          <button type="button" class="confirm-btn" (click)="modalNextStep()" [disabled]="isBusy">Next</button>
+          <button type="button" class="cancel-btn" (click)="cancelConfirmation()" [disabled]="isBusy">{{ 'RESERVATION_BOX.CANCEL' | translate }}</button>
+          <button type="button" class="confirm-btn" (click)="modalNextStep()" [disabled]="isBusy">{{ 'RESERVATION_BOX.NEXT' | translate }}</button>
         </ng-container>
         <ng-container *ngIf="modalStep === 2">
-          <button type="button" class="cancel-btn" (click)="modalBackStep()" [disabled]="isBusy">Back</button>
+          <button type="button" class="cancel-btn" (click)="modalBackStep()" [disabled]="isBusy">{{ 'RESERVATION_BOX.BACK' | translate }}</button>
           <button
             *ngIf="paymentMethod === 'cash'"
             type="button"
             class="confirm-btn"
             (click)="confirmReservation()"
             [disabled]="isBusy">
-            <span *ngIf="!isSubmittingReservation">Confirm Reservation</span>
-            <span *ngIf="isSubmittingReservation">Confirming...</span>
+            <span *ngIf="!isSubmittingReservation">{{ 'RESERVATION_BOX.CONFIRM_RESERVATION' | translate }}</span>
+            <span *ngIf="isSubmittingReservation">{{ 'RESERVATION_BOX.CONFIRMING' | translate }}</span>
           </button>
           <button
             *ngIf="paymentMethod === 'card'"
@@ -112,9 +115,9 @@
             class="confirm-btn"
             (click)="confirmReservation()"
             [disabled]="isBusy">
-            <span *ngIf="!isProcessingPayment && !isInitializingPayment">Pay & Confirm</span>
-            <span *ngIf="isInitializingPayment">Preparing payment...</span>
-            <span *ngIf="isProcessingPayment">Processing...</span>
+            <span *ngIf="!isProcessingPayment && !isInitializingPayment">{{ 'RESERVATION_BOX.PAY_AND_CONFIRM' | translate }}</span>
+            <span *ngIf="isInitializingPayment">{{ 'RESERVATION_BOX.PREPARING_PAYMENT' | translate }}</span>
+            <span *ngIf="isProcessingPayment">{{ 'RESERVATION_BOX.PROCESSING' | translate }}</span>
           </button>
         </ng-container>
       </div>

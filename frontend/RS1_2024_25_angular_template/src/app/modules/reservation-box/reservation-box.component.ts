@@ -14,6 +14,7 @@ import { loadStripe, Stripe, StripeElements, StripeCardElement } from '@stripe/s
 import { firstValueFrom } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import { throwError } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 
 @Component({
@@ -29,6 +30,7 @@ import { throwError } from 'rxjs';
     MatFormFieldModule,
     MatInputModule,
     NgClass,
+    TranslateModule,
   ],
   styleUrls: ['./reservation-box.component.css']
 })
@@ -70,7 +72,8 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
     private fb: FormBuilder,
     private reservationService: ReservationService,
     private authService: MyAuthService,
-    private paymentService: PaymentService
+    private paymentService: PaymentService,
+    private translate: TranslateService
   ) {
     this.reservationForm = this.fb.group({
       startDate: ['', Validators.required],
@@ -124,7 +127,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       const startDate = this.pendingStartDate?.toISOString();
       const endDate = this.pendingEndDate?.toISOString();
       if (!startDate || !endDate) {
-        this.paymentError = 'Invalid reservation dates.';
+        this.paymentError = this.translate.instant('RESERVATION_BOX.ERROR_INVALID_DATES');
         this.isInitializingPayment = false;
         return;
       }
@@ -142,7 +145,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       );
       
       if (!response) {
-        this.paymentError = 'Failed to initialize payment.';
+        this.paymentError = this.translate.instant('RESERVATION_BOX.ERROR_INIT_PAYMENT');
         this.isInitializingPayment = false;
         return;
       }
@@ -154,7 +157,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       this.checkoutAmount = response.amount;
 
       if (!this.publishableKey) {
-        this.paymentError = 'Publishable key not available.';
+        this.paymentError = this.translate.instant('RESERVATION_BOX.ERROR_PUBLISHABLE_KEY');
         this.isInitializingPayment = false;
         return;
       }
@@ -163,7 +166,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       this.stripe = await loadStripe(this.publishableKey);
       
       if (!this.stripe || !this.paymentIntentClientSecret) {
-        this.paymentError = 'Failed to load Stripe.';
+        this.paymentError = this.translate.instant('RESERVATION_BOX.ERROR_LOAD_STRIPE');
         return;
       }
 
@@ -205,7 +208,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       appError('Error initializing Stripe:', error);
       
       
-      let errorMessage = 'Failed to initialize payment.';
+      let errorMessage = this.translate.instant('RESERVATION_BOX.ERROR_INIT_PAYMENT');
       if (error.error) {
         errorMessage = error.error.error || error.error.message || errorMessage;
       } else if (error.message) {
@@ -309,7 +312,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
     }
 
     if (control.hasError('required')) {
-      return 'Select a check-in date to continue.';
+      return this.translate.instant('RESERVATION_BOX.ERROR_SELECT_CHECKIN');
     }
 
     return null;
@@ -324,14 +327,14 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
     }
 
     if (endDateControl.hasError('required')) {
-      return 'Select a check-out date to continue.';
+      return this.translate.instant('RESERVATION_BOX.ERROR_SELECT_CHECKOUT');
     }
 
     const startDate = startDateControl?.value ? this.normalizeDate(new Date(startDateControl.value)) : null;
     const endDate = endDateControl.value ? this.normalizeDate(new Date(endDateControl.value)) : null;
 
     if (startDate && endDate && endDate <= startDate) {
-      return 'Check-out must be at least one day after check-in.';
+      return this.translate.instant('RESERVATION_BOX.ERROR_CHECKOUT_AFTER_CHECKIN');
     }
 
     return null;
@@ -425,7 +428,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
   async processPayment() {
     if (!this.stripe || !this.cardElement || !this.paymentIntentClientSecret) {
-      this.paymentError = 'Payment not initialized.';
+      this.paymentError = this.translate.instant('RESERVATION_BOX.ERROR_PAYMENT_NOT_INITIALIZED');
       return;
     }
 
@@ -448,7 +451,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       );
 
       if (error) {
-        this.paymentError = error.message || 'Payment failed.';
+        this.paymentError = error.message || this.translate.instant('RESERVATION_BOX.ERROR_PAYMENT_FAILED');
         this.isProcessingPayment = false;
         return;
       }
@@ -458,12 +461,12 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       } else if (paymentIntent && paymentIntent.status === 'processing') {
         this.startCheckoutPolling();
       } else {
-        this.paymentError = 'Payment was not completed.';
+        this.paymentError = this.translate.instant('RESERVATION_BOX.ERROR_PAYMENT_NOT_COMPLETED');
         this.isProcessingPayment = false;
       }
     } catch (error: any) {
       appError('Payment error:', error);
-      this.paymentError = error.message || 'An error occurred during payment.';
+      this.paymentError = error.message || this.translate.instant('RESERVATION_BOX.ERROR_PAYMENT_GENERIC');
       this.isProcessingPayment = false;
     }
   }
@@ -481,13 +484,13 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
   
     const loggedInUser = this.authService.getMyAuthInfo();
     if (!loggedInUser || !this.pendingStartDate || !this.pendingEndDate) {
-      this.message = 'Something went wrong.';
+      this.message = this.translate.instant('RESERVATION_BOX.ERROR_GENERIC');
       this.messageType = 'error';
       return;
     }
 
     if (this.pendingEndDate <= this.pendingStartDate) {
-      this.message = 'Check-out must be at least one day after check-in.';
+      this.message = this.translate.instant('RESERVATION_BOX.ERROR_CHECKOUT_AFTER_CHECKIN');
       this.messageType = 'error';
       return;
     }
@@ -509,7 +512,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       }))
       .subscribe({
       next: () => {
-        this.message = 'Reservation successful! Find it on your profile.';
+        this.message = this.translate.instant('RESERVATION_BOX.SUCCESS_CREATED');
         this.messageType = 'success';
         this.resetConfirmationState();
         this.loadOccupiedDates();
@@ -521,7 +524,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
       },
       error: (error) => {
         appError('Reservation error:', error);
-        this.message = 'Reservation failed. Please try again.';
+        this.message = this.translate.instant('RESERVATION_BOX.ERROR_RESERVATION_FAILED');
         this.messageType = 'error';
         
         setTimeout(() => {
@@ -542,7 +545,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
     if (this.reservationForm.invalid) {
       this.reservationForm.markAllAsTouched();
-      this.message = this.getStartDateError() || this.getEndDateError() || 'Enter valid reservation dates to continue.';
+      this.message = this.getStartDateError() || this.getEndDateError() || this.translate.instant('RESERVATION_BOX.ERROR_ENTER_VALID_DATES');
       this.messageType = 'error';
       return;
     }
@@ -552,14 +555,14 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
     if (endDate <= startDate) {
       this.reservationForm.get('endDate')?.markAsTouched();
-      this.message = 'Check-out must be at least one day after check-in.';
+      this.message = this.translate.instant('RESERVATION_BOX.ERROR_CHECKOUT_AFTER_CHECKIN');
       this.messageType = 'error';
       return;
     }
 
     const loggedInUser = this.authService.getMyAuthInfo();
     if (!loggedInUser) {
-      this.message = 'You must be logged in to make a reservation.';
+      this.message = this.translate.instant('RESERVATION_BOX.ERROR_LOGIN_REQUIRED');
       this.messageType = 'error';
       return;
     }
@@ -574,12 +577,12 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
   private startCheckoutPolling() {
     if (!this.checkoutSessionId) {
-      this.paymentError = 'Checkout session not found.';
+      this.paymentError = this.translate.instant('RESERVATION_BOX.ERROR_CHECKOUT_SESSION_NOT_FOUND');
       this.isProcessingPayment = false;
       return;
     }
 
-    this.message = 'Payment received. Finalizing reservation...';
+    this.message = this.translate.instant('RESERVATION_BOX.SUCCESS_PAYMENT_RECEIVED');
     this.messageType = 'success';
 
     this.stopCheckoutPolling();
@@ -597,7 +600,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
           }
 
           if (status.status === 'reservation_failed' || status.status === 'refunded' || status.status === 'payment_failed' || status.status === 'cancelled') {
-            this.handleFailedPaidReservation(status.lastError || 'Payment could not be matched to a reservation.');
+            this.handleFailedPaidReservation(status.lastError || this.translate.instant('RESERVATION_BOX.ERROR_PAYMENT_NOT_MATCHED'));
           }
         },
         error: (error) => {
@@ -616,7 +619,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
 
   private handleSuccessfulPaidReservation() {
     this.stopCheckoutPolling();
-    this.message = 'Reservation successful! Payment processed and reservation confirmed. Find it on your profile.';
+    this.message = this.translate.instant('RESERVATION_BOX.SUCCESS_PAYMENT_CONFIRMED');
     this.messageType = 'success';
     this.resetConfirmationState();
     this.loadOccupiedDates();
@@ -631,7 +634,7 @@ export class ReservationBoxComponent implements OnInit, AfterViewInit, OnDestroy
     this.stopCheckoutPolling();
     this.message = errorMessage.includes('refund')
       ? errorMessage
-      : `${errorMessage} If payment was captured, the backend will refund it automatically.`;
+      : `${errorMessage} ${this.translate.instant('RESERVATION_BOX.ERROR_AUTO_REFUND_NOTE')}`;
     this.messageType = 'error';
     this.isProcessingPayment = false;
     this.paymentError = errorMessage;

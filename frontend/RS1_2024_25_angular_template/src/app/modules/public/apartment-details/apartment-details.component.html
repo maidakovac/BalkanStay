@@ -34,7 +34,8 @@
     </div>
   </div>
 
-  <p class="description">{{ apartment.description }}</p>
+  <h3>{{ 'APARTMENT_DETAILS.DESCRIPTION' | translate }}</h3>
+  <p class="description">{{ translateDescription(apartment.description) }}</p>
 
   <div class="price-container">
     <p class="price">{{ apartment.pricePerNight }} € {{ 'APARTMENT_DETAILS.PER_NIGHT' | translate }}</p>
@@ -48,15 +49,15 @@
       </ul>
       <h3>{{ 'APARTMENT_DETAILS.AMENITIES' | translate }}</h3>
       <ul>
-        <li *ngFor="let amenity of apartment.amenities">{{ amenity }}</li>
+        <li *ngFor="let amenity of apartment.amenities">{{ translateAmenity(amenity) }}</li>
       </ul>
       <h3>{{ 'APARTMENT_DETAILS.TOILETRIES' | translate }}</h3>
       <ul>
-        <li *ngFor="let toiletry of apartment.toiletries">{{ toiletry }}</li>
+        <li *ngFor="let toiletry of apartment.toiletries">{{ translateToiletry(toiletry) }}</li>
       </ul>
       <h3>{{ 'APARTMENT_DETAILS.RULES' | translate }}</h3>
       <ul>
-        <li *ngFor="let rule of apartment.rules">{{ rule }}</li>
+        <li *ngFor="let rule of apartment.rules">{{ translateRule(rule) }}</li>
       </ul>
     </div>
 
