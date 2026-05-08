@@ -1,65 +1,55 @@
-# BalkanStay
+# Balkan Stay - Apartment Reservation System
 
-**BalkanStay** je web aplikacija za pretragu i rezervaciju apartmana na području Balkana.
+## Overview
+This project is an **Angular** application for searching and booking apartments on the Balkans. Users can explore available apartments, check their details, filter results, and make reservations. The system includes authentication, reservation management, and an integrated search functionality.
 
-Tehnologije:
-- **Backend**: .NET 8 Web API
-- **Frontend**: Angular
+## Features
+- **Apartment Search & Filtering**: Users can search apartments by location, price, and amenities.
+- **Reservation System**: Users can make reservations, and the system retrieves occupied dates to prevent double booking.
+- **Authentication & Security**: Users can create profiles and log in securely. The system includes **two-factor authentication (2FA)** to enhance security and protect user accounts.
+- **Backend Integration**: Fetches data via API.
 
-## Projektna struktura
+## Technologies Used
+- **Frontend**: Angular, TypeScript, HTML, SCSS
+- **Backend**: ASP.NET Core Web API
+- **Database**: SQL Server
+- **Hosting & DevOps**: Azure DevOps, GitHub
 
-Repozitorij je organizovan u dvije glavne cjeline:
+## Installation
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/maidakovac/RS1_BalkanStay.git
+   cd RS1_BalkanStay
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Run the development server:
+   ```bash
+   ng serve
+   ```
+4. Open the app in your browser: `http://localhost:4200`
 
-- `backend/` - .NET rješenje i API projekti
-- `frontend/RS1_2024_25_angular_template/` - Angular aplikacija
-
-## Pokretanje aplikacije
-
-### Backend
-
-Potrebno:
-- Visual Studio 2022 ili noviji, ili `.NET SDK 8.0+`
-- SQL Server
-
-Pokretanje:
-
-1. Otvorite `backend/BalkanStayBackend.sln`.
-2. Postavite `RS1_2024_25.API` kao startup project.
-3. Pokrenite migracije baze podataka.
-4. Pokrenite API.
-
-Primjer kroz CLI:
-
-```bash
-cd backend/RS1_2024_25.API
-dotnet restore
-dotnet ef database update
-dotnet run
+## API Configuration
+Ensure your backend API is running and update `environment.ts` with the correct API URL:
+```typescript
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:8000/api'
+};
 ```
 
-### Frontend
+## Deployment
+- The project supports **CI/CD via Azure DevOps**, with automated deployments configured for the frontend and backend.
+- To deploy manually:
+  ```bash
+  ng build --prod
+  ```
+  Deploy the `dist/` folder to the hosting service.
 
-Frontend se pokreće iz Angular projekta:
+## Contribution
+Feel free to fork this repository, submit issues, or make pull requests to improve the system.
 
-```bash
-cd frontend/RS1_2024_25_angular_template
-npm install
-npm start
-```
-
-Angular aplikacija će se podrazumijevano pokrenuti na `http://localhost:4200`.
-
-## Testni nalozi
-
-Testni nalozi se kreiraju automatski prilikom prvog pokretanja migracija.
-
-| Uloga | Username | Email | Lozinka |
-| --- | --- | --- | --- |
-| Administrator | `adilAdmin` | - | `password` |
-| Korisnik | `adilUser` | `adil+1@edu.fit.ba` | `password` |
-
-## Autor
-
-- Ime i prezime: Izel Repuh
-- Godina studija: 3. godina
-- Predmet: RS1 - Razvoj softvera 1
+## License
+This project is licensed under the MIT License.
